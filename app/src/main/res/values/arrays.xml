@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="mode_entries">
+        <item>Yalnız hədd xaricində (aşağı/yuxarı)</item>
+        <item>Həmişə (hər təkrar intervalında)</item>
+    </string-array>
+    <string-array name="mode_values">
+        <item>out_of_range</item>
+        <item>always</item>
+    </string-array>
+    <string-array name="unit_entries">
+        <item>mmol/L</item>
+        <item>mg/dL</item>
+    </string-array>
+    <string-array name="unit_values">
+        <item>mmol</item>
+        <item>mgdl</item>
+    </string-array>
+    <string-array name="lang_entries">
+        <item>Azərbaycan (yoxdursa — Türk)</item>
+        <item>Türk</item>
+        <item>Rus</item>
+        <item>İngilis</item>
+        <item>Telefonun dili</item>
+    </string-array>
+    <string-array name="lang_values">
+        <item>az</item>
+        <item>tr</item>
+        <item>ru</item>
+        <item>en</item>
+        <item>system</item>
+    </string-array>
+    <string-array name="rate_entries">
+        <item>Yavaş</item>
+        <item>Normal</item>
+        <item>Sürətli</item>
+    </string-array>
+    <string-array name="rate_values">
+        <item>0.8</item>
+        <item>1.0</item>
+        <item>1.25</item>
+    </string-array>
+</resources>

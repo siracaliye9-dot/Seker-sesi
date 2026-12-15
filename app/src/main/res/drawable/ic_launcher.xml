@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp" android:height="48dp"
+    android:viewportWidth="48" android:viewportHeight="48">
+    <path android:fillColor="#C62828"
+        android:pathData="M24,2A22,22 0 1,1 23.99,2Z" />
+    <!-- damla -->
+    <path android:fillColor="#FFFFFF"
+        android:pathData="M19,9C19,9 10,20 10,26A9,9 0 0,0 28,26C28,20 19,9 19,9Z" />
+    <!-- səs dalğaları -->
+    <path android:strokeColor="#FFFFFF" android:strokeWidth="2.5"
+        android:strokeLineCap="round" android:fillColor="#00000000"
+        android:pathData="M32,20Q35,26 32,32" />
+    <path android:strokeColor="#FFFFFF" android:strokeWidth="2.5"
+        android:strokeLineCap="round" android:fillColor="#00000000"
+        android:pathData="M36.5,16Q42,26 36.5,36" />
+</vector>

@@ -1,0 +1,192 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <PreferenceCategory app:title="Vəziyyət" app:iconSpaceReserved="false">
+        <Preference
+            app:key="access"
+            app:title="Bildirişlərə giriş icazəsi"
+            app:iconSpaceReserved="false" />
+        <Preference
+            app:key="last"
+            app:title="Son tutulan oxunuş (yeniləmək üçün toxunun)"
+            app:iconSpaceReserved="false" />
+        <Preference
+            app:key="test"
+            app:title="Səsi yoxla"
+            app:iconSpaceReserved="false" />
+        <SwitchPreferenceCompat
+            app:key="enabled"
+            app:title="Səsli oxuma aktivdir"
+            app:defaultValue="true"
+            app:iconSpaceReserved="false" />
+    </PreferenceCategory>
+
+    <PreferenceCategory app:title="Nə vaxt danışsın" app:iconSpaceReserved="false">
+        <ListPreference
+            app:key="mode"
+            app:title="Rejim"
+            app:defaultValue="out_of_range"
+            app:entries="@array/mode_entries"
+            app:entryValues="@array/mode_values"
+            app:useSimpleSummaryProvider="true"
+            app:iconSpaceReserved="false" />
+        <ListPreference
+            app:key="unit"
+            app:title="Vahid"
+            app:defaultValue="mmol"
+            app:entries="@array/unit_entries"
+            app:entryValues="@array/unit_values"
+            app:useSimpleSummaryProvider="true"
+            app:iconSpaceReserved="false" />
+        <EditTextPreference
+            app:key="low"
+            app:title="Aşağı hədd (bundan aşağı — danış)"
+            app:defaultValue="3.9"
+            app:useSimpleSummaryProvider="true"
+            app:iconSpaceReserved="false" />
+        <EditTextPreference
+            app:key="high"
+            app:title="Yuxarı hədd (bundan yuxarı — danış)"
+            app:defaultValue="10.0"
+            app:useSimpleSummaryProvider="true"
+            app:iconSpaceReserved="false" />
+        <EditTextPreference
+            app:key="repeat_min"
+            app:title="Təkrar intervalı (dəqiqə)"
+            app:summary="Hədd xaricində qaldıqca neçə dəqiqədən bir təkrarlasın"
+            app:defaultValue="5"
+            app:iconSpaceReserved="false" />
+        <SwitchPreferenceCompat
+            app:key="announce_recovery"
+            app:title="Normala qayıdanda xəbər ver"
+            app:defaultValue="true"
+            app:iconSpaceReserved="false" />
+    </PreferenceCategory>
+
+    <PreferenceCategory app:title="Gecə rejimi" app:iconSpaceReserved="false">
+        <SwitchPreferenceCompat
+            app:key="night_enabled"
+            app:title="Gecə səsi azaltsın"
+            app:defaultValue="true"
+            app:iconSpaceReserved="false" />
+        <EditTextPreference
+            app:key="night_start"
+            app:title="Gecə başlayır (SS:DD)"
+            app:defaultValue="22:00"
+            app:dependency="night_enabled"
+            app:useSimpleSummaryProvider="true"
+            app:iconSpaceReserved="false" />
+        <EditTextPreference
+            app:key="night_end"
+            app:title="Gecə bitir (SS:DD)"
+            app:defaultValue="07:00"
+            app:dependency="night_enabled"
+            app:useSimpleSummaryProvider="true"
+            app:iconSpaceReserved="false" />
+        <SeekBarPreference
+            app:key="night_volume"
+            app:title="Gecə səs səviyyəsi (%)"
+            app:defaultValue="30"
+            app:min="5"
+            android:max="100"
+            app:showSeekBarValue="true"
+            app:dependency="night_enabled"
+            app:iconSpaceReserved="false" />
+        <SwitchPreferenceCompat
+            app:key="night_only_alerts"
+            app:title="Gecə yalnız hədd xaricində danışsın"
+            app:summary="“Həmişə” rejimində belə, gecə normal dəyərləri demir"
+            app:defaultValue="true"
+            app:dependency="night_enabled"
+            app:iconSpaceReserved="false" />
+    </PreferenceCategory>
+
+    <PreferenceCategory app:title="Səs" app:iconSpaceReserved="false">
+        <ListPreference
+            app:key="language"
+            app:title="Danışıq dili"
+            app:defaultValue="az"
+            app:entries="@array/lang_entries"
+            app:entryValues="@array/lang_values"
+            app:useSimpleSummaryProvider="true"
+            app:iconSpaceReserved="false" />
+        <ListPreference
+            app:key="speech_rate"
+            app:title="Danışıq sürəti"
+            app:defaultValue="1.0"
+            app:entries="@array/rate_entries"
+            app:entryValues="@array/rate_values"
+            app:useSimpleSummaryProvider="true"
+            app:iconSpaceReserved="false" />
+        <SwitchPreferenceCompat
+            app:key="alarm_stream"
+            app:title="Zəngli saat səs kanalından istifadə et"
+            app:summary="Telefon səssiz rejimdə olsa da eşidilir (zəngli saatın səs səviyyəsi ilə)"
+            app:defaultValue="false"
+            app:iconSpaceReserved="false" />
+        <SwitchPreferenceCompat
+            app:key="duck"
+            app:title="Danışanda musiqini azalt"
+            app:defaultValue="true"
+            app:iconSpaceReserved="false" />
+        <EditTextPreference
+            app:key="tpl_low"
+            app:title="Aşağı şəkər mətni"
+            app:defaultValue="Diqqət! Şəkər aşağıdır: {value}"
+            app:useSimpleSummaryProvider="true"
+            app:iconSpaceReserved="false" />
+        <EditTextPreference
+            app:key="tpl_high"
+            app:title="Yüksək şəkər mətni"
+            app:defaultValue="Diqqət! Şəkər yüksəkdir: {value}"
+            app:useSimpleSummaryProvider="true"
+            app:iconSpaceReserved="false" />
+        <EditTextPreference
+            app:key="tpl_normal"
+            app:title="Normal dəyər mətni"
+            app:defaultValue="Şəkər {value}"
+            app:useSimpleSummaryProvider="true"
+            app:iconSpaceReserved="false" />
+        <EditTextPreference
+            app:key="tpl_recovery"
+            app:title="Normala qayıtma mətni"
+            app:defaultValue="Şəkər normala qayıtdı: {value}"
+            app:useSimpleSummaryProvider="true"
+            app:iconSpaceReserved="false" />
+        <Preference
+            app:key="tts_settings"
+            app:title="Telefonun mətn-nitq ayarları"
+            app:summary="Səs mühərriki və dil paketini buradan seçin/yükləyin"
+            app:iconSpaceReserved="false" />
+    </PreferenceCategory>
+
+    <PreferenceCategory app:title="Etibarlılıq və diaqnostika" app:iconSpaceReserved="false">
+        <Preference
+            app:key="battery"
+            app:title="Batareya optimallaşdırması"
+            app:summary="“Şəkər Səsi” üçün “Məhdudiyyətsiz / Optimallaşdırma” söndürün ki, sistem onu dayandırmasın"
+            app:iconSpaceReserved="false" />
+        <Preference
+            app:key="app_info"
+            app:title="Tətbiq məlumatı"
+            app:summary="Android 13+: icazə bağlıdırsa, burada ⋮ → “Məhdud ayarlara icazə ver”"
+            app:iconSpaceReserved="false" />
+        <EditTextPreference
+            app:key="source_packages"
+            app:title="Mənbə tətbiq paket adı"
+            app:summary="Boş qalsa, adında “sibionic” və ya “sisensing” olan tətbiqlər avtomatik tanınır. Bir neçəsini vergüllə yazmaq olar."
+            app:defaultValue=""
+            app:iconSpaceReserved="false" />
+        <SwitchPreferenceCompat
+            app:key="debug_all"
+            app:title="Bütün bildirişləri qeyd et (diaqnostika)"
+            app:summary="Paket adını tapmaq üçün müvəqqəti aktiv edin. Heç nə göndərilmir, yalnız telefonda saxlanır."
+            app:defaultValue="false"
+            app:iconSpaceReserved="false" />
+        <Preference
+            app:key="debug_show"
+            app:title="Son bildirişləri göstər"
+            app:iconSpaceReserved="false" />
+    </PreferenceCategory>
+</PreferenceScreen>
