@@ -1,5 +1,6 @@
 package az.glucose.speaker
 
+import android.content.ComponentName
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 
@@ -12,6 +13,16 @@ class GlucoseListenerService : NotificationListenerService() {
     override fun onListenerConnected() {
         super.onListenerConnected()
         Speaker.init(applicationContext)
+    }
+
+    /** Sistem dinləyicini ayırsa (məs. yaddaş azlığı), dərhal yenidən qoşulmağı xahiş edirik. */
+    override fun onListenerDisconnected() {
+        super.onListenerDisconnected()
+        try {
+            requestRebind(ComponentName(this, GlucoseListenerService::class.java))
+        } catch (e: Throwable) {
+            // icazə geri alınıbsa, heç nə etmirik
+        }
     }
 
     override fun onNotificationPosted(sbn: StatusBarNotification) {
