@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string-array name="mode_entries">
+        <item>Həmişə — hər yeni dəyəri de</item>
         <item>Yalnız hədd xaricində (aşağı/yuxarı)</item>
-        <item>Həmişə (hər təkrar intervalında)</item>
     </string-array>
     <string-array name="mode_values">
-        <item>out_of_range</item>
         <item>always</item>
+        <item>out_of_range</item>
     </string-array>
     <string-array name="unit_entries">
         <item>mmol/L</item>

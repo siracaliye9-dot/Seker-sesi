@@ -15,6 +15,20 @@
             app:key="test"
             app:title="Səsi yoxla"
             app:iconSpaceReserved="false" />
+        <Preference
+            app:key="notif_perm"
+            app:title="Bildiriş göstərmə icazəsi"
+            app:iconSpaceReserved="false" />
+        <Preference
+            app:key="battery"
+            app:title="Batareya optimallaşdırması"
+            app:iconSpaceReserved="false" />
+        <SwitchPreferenceCompat
+            app:key="keep_alive"
+            app:title="Arxa planda daimi işlə"
+            app:summary="Bildiriş panelində daimi “Şəkər Səsi” bildirişi göstərir ki, sistem tətbiqi dayandırmasın"
+            app:defaultValue="true"
+            app:iconSpaceReserved="false" />
         <SwitchPreferenceCompat
             app:key="enabled"
             app:title="Səsli oxuma aktivdir"
@@ -26,7 +40,7 @@
         <ListPreference
             app:key="mode"
             app:title="Rejim"
-            app:defaultValue="out_of_range"
+            app:defaultValue="always"
             app:entries="@array/mode_entries"
             app:entryValues="@array/mode_values"
             app:useSimpleSummaryProvider="true"
@@ -53,8 +67,8 @@
             app:iconSpaceReserved="false" />
         <EditTextPreference
             app:key="repeat_min"
-            app:title="Təkrar intervalı (dəqiqə)"
-            app:summary="Hədd xaricində qaldıqca neçə dəqiqədən bir təkrarlasın"
+            app:title="Eyni dəyəri təkrarlama intervalı (dəqiqə)"
+            app:summary="Dəyər dəyişəndə dərhal deyir; dəyişməyibsə, bu qədər dəqiqədən bir təkrarlayır"
             app:defaultValue="5"
             app:iconSpaceReserved="false" />
         <SwitchPreferenceCompat
@@ -96,8 +110,8 @@
         <SwitchPreferenceCompat
             app:key="night_only_alerts"
             app:title="Gecə yalnız hədd xaricində danışsın"
-            app:summary="“Həmişə” rejimində belə, gecə normal dəyərləri demir"
-            app:defaultValue="true"
+            app:summary="Aktiv olsa, gecə normal dəyərləri demir (yalnız aşağı/yüksək)"
+            app:defaultValue="false"
             app:dependency="night_enabled"
             app:iconSpaceReserved="false" />
     </PreferenceCategory>
@@ -162,11 +176,6 @@
     </PreferenceCategory>
 
     <PreferenceCategory app:title="Etibarlılıq və diaqnostika" app:iconSpaceReserved="false">
-        <Preference
-            app:key="battery"
-            app:title="Batareya optimallaşdırması"
-            app:summary="“Şəkər Səsi” üçün “Məhdudiyyətsiz / Optimallaşdırma” söndürün ki, sistem onu dayandırmasın"
-            app:iconSpaceReserved="false" />
         <Preference
             app:key="app_info"
             app:title="Tətbiq məlumatı"

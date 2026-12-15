@@ -11,7 +11,7 @@ class AppSettings(context: Context) {
     private val p: SharedPreferences = PreferenceManager.getDefaultSharedPreferences(context)
 
     val enabled get() = p.getBoolean("enabled", true)
-    val mode get() = p.getString("mode", "out_of_range") ?: "out_of_range"
+    val mode get() = p.getString("mode", "always") ?: "always"
     val unitMg get() = p.getString("unit", "mmol") == "mgdl"
     val low get() = num("low", if (unitMg) 70.0 else 3.9)
     val high get() = num("high", if (unitMg) 180.0 else 10.0)
@@ -22,7 +22,7 @@ class AppSettings(context: Context) {
     val nightStart get() = p.getString("night_start", "22:00") ?: "22:00"
     val nightEnd get() = p.getString("night_end", "07:00") ?: "07:00"
     val nightVolume get() = p.getInt("night_volume", 30)
-    val nightOnlyAlerts get() = p.getBoolean("night_only_alerts", true)
+    val nightOnlyAlerts get() = p.getBoolean("night_only_alerts", false)
 
     val language get() = p.getString("language", "az") ?: "az"
     val speechRate get() = num("speech_rate", 1.0)
@@ -32,6 +32,8 @@ class AppSettings(context: Context) {
     val tplHigh get() = str("tpl_high", "Diqqət! Şəkər yüksəkdir: {value}")
     val tplNormal get() = str("tpl_normal", "Şəkər {value}")
     val tplRecovery get() = str("tpl_recovery", "Şəkər normala qayıtdı: {value}")
+
+    val keepAlive get() = p.getBoolean("keep_alive", true)
 
     val debugAll get() = p.getBoolean("debug_all", false)
 
@@ -66,6 +68,24 @@ class AppSettings(context: Context) {
         p.getString(key, null)?.takeIf { it.isNotBlank() } ?: def
 
     companion object {
+        private const val PREFS_VERSION = 2
+
+        /**
+         * Köhnə versiyadan yeniləyəndə istifadəçinin istəyinə uyğun yeni standartları tətbiq edir:
+         * hər dəyəri desin, gecə də normal dəyərləri desin.
+         */
+        fun migrate(context: Context) {
+            val p = PreferenceManager.getDefaultSharedPreferences(context)
+            val v = p.getInt("prefs_version", 0)
+            if (v >= PREFS_VERSION) return
+            val e = p.edit()
+            if (v < 2) {
+                e.putString("mode", "always")
+                e.putBoolean("night_only_alerts", false)
+            }
+            e.putInt("prefs_version", PREFS_VERSION).apply()
+        }
+
         const val MG_PER_MMOL = 18.0182
         val AUTO_KEYWORDS = listOf("sibionic", "sisensing")
 

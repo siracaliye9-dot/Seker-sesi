@@ -1,6 +1,14 @@
 package az.glucose.speaker
 
+import android.Manifest
+import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
+import android.os.PowerManager
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
+import androidx.preference.SwitchPreferenceCompat
 import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
@@ -16,6 +24,12 @@ import java.util.Locale
 import kotlin.math.roundToInt
 
 class SettingsFragment : PreferenceFragmentCompat() {
+
+    private val notifPermission =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+            if (granted) context?.let { KeepAliveService.start(it) }
+            refreshStatus()
+        }
 
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
         setPreferencesFromResource(R.xml.preferences, rootKey)
@@ -79,7 +93,18 @@ class SettingsFragment : PreferenceFragmentCompat() {
         click("last") { refreshStatus() }
         click("test") { testSpeak() }
         click("tts_settings") { startSafe(Intent("com.android.settings.TTS_SETTINGS")) }
-        click("battery") { startSafe(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)) }
+        click("battery") { requestBatteryExemption() }
+        click("notif_perm") { requestNotificationPermission() }
+        findPreference<SwitchPreferenceCompat>("keep_alive")?.setOnPreferenceChangeListener { _, v ->
+            val ctx = requireContext()
+            if (v == true) {
+                // dəyər yalnız qayıtdıqdan sonra yazılır — xidməti bir az sonra başladırıq
+                view?.post { KeepAliveService.start(ctx) }
+            } else {
+                KeepAliveService.stop(ctx)
+            }
+            true
+        }
         click("app_info") {
             startSafe(
                 Intent(
@@ -94,6 +119,60 @@ class SettingsFragment : PreferenceFragmentCompat() {
     override fun onResume() {
         super.onResume()
         refreshStatus()
+        firstRunPrompts()
+    }
+
+    /** İlk açılışda lazımi icazələri bir dəfə özü soruşur. */
+    private fun firstRunPrompts() {
+        val ctx = requireContext()
+        val sp = ctx.getSharedPreferences("ui", Context.MODE_PRIVATE)
+        if (Build.VERSION.SDK_INT >= 33 && !hasNotifPermission(ctx) && !sp.getBoolean("asked_notif", false)) {
+            sp.edit().putBoolean("asked_notif", true).apply()
+            notifPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+            return
+        }
+        if (!isBatteryExempt(ctx) && !sp.getBoolean("asked_battery", false)) {
+            sp.edit().putBoolean("asked_battery", true).apply()
+            requestBatteryExemption()
+        }
+    }
+
+    private fun hasNotifPermission(ctx: Context) =
+        Build.VERSION.SDK_INT < 33 ||
+            ContextCompat.checkSelfPermission(ctx, Manifest.permission.POST_NOTIFICATIONS) ==
+            PackageManager.PERMISSION_GRANTED
+
+    private fun isBatteryExempt(ctx: Context): Boolean {
+        val pm = ctx.getSystemService(Context.POWER_SERVICE) as? PowerManager ?: return true
+        return pm.isIgnoringBatteryOptimizations(ctx.packageName)
+    }
+
+    private fun requestNotificationPermission() {
+        val ctx = requireContext()
+        if (hasNotifPermission(ctx)) {
+            startSafe(
+                Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                    .putExtra(Settings.EXTRA_APP_PACKAGE, ctx.packageName)
+            )
+        } else if (Build.VERSION.SDK_INT >= 33) {
+            notifPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
+    }
+
+    @android.annotation.SuppressLint("BatteryLife")
+    private fun requestBatteryExemption() {
+        val ctx = requireContext()
+        if (isBatteryExempt(ctx)) {
+            startSafe(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
+            return
+        }
+        try {
+            startActivity(
+                Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:" + ctx.packageName))
+            )
+        } catch (e: Exception) {
+            startSafe(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
+        }
     }
 
     private fun refreshStatus() {
@@ -102,6 +181,12 @@ class SettingsFragment : PreferenceFragmentCompat() {
         findPreference<Preference>("access")?.summary =
             if (granted) "✅ İcazə verilib"
             else "❌ İcazə yoxdur — toxunun və “Şəkər Səsi”ni aktiv edin"
+        findPreference<Preference>("notif_perm")?.summary =
+            if (hasNotifPermission(ctx)) "✅ İcazə verilib"
+            else "❌ İcazə yoxdur — toxunun (daimi bildiriş üçün lazımdır)"
+        findPreference<Preference>("battery")?.summary =
+            if (isBatteryExempt(ctx)) "✅ Məhdudiyyət yoxdur — arxa planda işləyə bilər"
+            else "❌ Sistem tətbiqi dayandıra bilər — toxunun və “İcazə ver” seçin"
         findPreference<Preference>("last")?.summary = Status.lastSummary(ctx, AppSettings(ctx))
         findPreference<Preference>("test")?.summary = "Səs mühərriki: ${Speaker.status}"
     }

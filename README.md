@@ -8,9 +8,9 @@ SiBionics GS1 rəsmi tətbiqinin bildirişlərini oxuyub qlükoza dəyərini sə
 
 ## Nə edir
 - SiBionics bildirişindən dəyəri tapır (`6.8 mmol/L`, `6,8`, `123 mg/dL` və s.); mətn boşdursa, bildirişin xüsusi görünüşünü də oxuyur.
-- **Rejim:** yalnız aşağı/yuxarı həddən kənarda, ya da həmişə danışır.
-- Hədd xaricində qaldıqca seçilmiş intervalla (standart 5 dəq.) təkrarlayır; normala qayıdanda bir dəfə xəbər verir.
-- **Gecə rejimi:** seçilmiş saatlarda səsi azaldır (standart 22:00–07:00, 30%) və istəsəniz yalnız həddən kənar dəyərləri deyir.
+- **Rejim:** standart olaraq hər yeni dəyəri deyir (dəyər dəyişən kimi; dəyişməyibsə 5 dəqiqədən bir). İstəsəniz, yalnız aşağı/yüksək olanda.
+- Arxa planda daimi işləmək üçün bildiriş panelində “Şəkər Səsi” bildirişi qalır (orada son dəyər də görünür); telefon yenidən açılanda özü başlayır.
+- **Gecə rejimi:** seçilmiş saatlarda səsi azaldır (standart 22:00–07:00, 30%). İstəsəniz, gecə yalnız həddən kənar dəyərləri desin.
 - Dil: Azərbaycan (telefonda az səsi yoxdursa Türk səsinə keçir), Türk, Rus, İngilis. Danışılan mətnlər redaktə olunur (`{value}` yer tutucusu).
 - İstəyə görə “zəngli saat” səs kanalı — telefon səssizdə olanda da eşidilir.
 
@@ -25,7 +25,12 @@ Hər qurulma eyni açarla imzalanır, ona görə yeni versiyanı köhnənin üst
 ## Telefonda ilk quraşdırma
 1. Tətbiqi açın → **Bildirişlərə giriş icazəsi** → “Şəkər Səsi”ni aktiv edin.
    - **Android 13+**: icazə boz/bağlıdırsa — *Tətbiq məlumatı* → sağ yuxarı ⋮ → **“Məhdud ayarlara icazə ver”**, sonra yenidən cəhd edin.
-2. **Batareya optimallaşdırması** — “Şəkər Səsi” üçün söndürün (Xiaomi/Huawei/Samsung-da “Avtostart”a da icazə verin).
+2. Tətbiq açılanda **bildiriş icazəsi** və **batareya məhdudiyyətini götürmək** üçün özü soruşur — hər ikisinə “İcazə ver” deyin.
+   Yuxarıdakı bütün sətirlərdə ✅ olmalıdır.
+   - **Xiaomi/Redmi/POCO:** Ayarlar → Tətbiqlər → Şəkər Səsi → **Avtostart: aktiv**, **Batareya qənaəti: Məhdudiyyət yoxdur**.
+   - **Samsung:** Ayarlar → Batareya → Arxa plan istifadə limitləri → “Heç vaxt yuxuya getməyən tətbiqlər”ə əlavə edin.
+   - **Huawei/Honor:** Ayarlar → Batareya → Tətbiq başlatma → Şəkər Səsi: əl ilə idarə, hər üç açar aktiv.
+   - Son tətbiqlər siyahısında “Şəkər Səsi”ni kilidləyin (🔒), “hamısını təmizlə” onu bağlamasın.
 3. **Səsi yoxla** düyməsinə basın. Səs gəlmirsə və ya dil yanlışdırsa — *Telefonun mətn-nitq ayarları*nda Google TTS seçib dil paketini yükləyin.
 4. SiBionics-dən bildiriş gəlməsini gözləyin; **Son tutulan oxunuş** bölməsində dəyər görünməlidir.
 

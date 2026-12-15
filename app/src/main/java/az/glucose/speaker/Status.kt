@@ -33,6 +33,17 @@ object Status {
         return "${df.format(Date(time))} — $value\n${sp.getString("last_pkg", "")}\n“${sp.getString("last_text", "")}”"
     }
 
+    /** Daimi bildiriş üçün qısa mətn: "6,8 mmol/L · 14:05" */
+    fun shortValue(ctx: Context, s: AppSettings): String? {
+        val sp = p(ctx)
+        val time = sp.getLong("last_time", 0L)
+        val mmol = sp.getFloat("last_mmol", -1f)
+        if (time == 0L || mmol <= 0) return null
+        val df = SimpleDateFormat("HH:mm", Locale.getDefault())
+        val unit = if (s.unitMg) "mg/dL" else "mmol/L"
+        return "${Announcer.formatValue(mmol.toDouble(), s)} $unit · ${df.format(Date(time))}"
+    }
+
     fun addDebug(ctx: Context, pkg: String, text: String) {
         val df = SimpleDateFormat("HH:mm:ss", Locale.getDefault())
         val line = "${df.format(Date())}  $pkg\n${text.take(200)}"

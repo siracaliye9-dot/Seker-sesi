@@ -12,12 +12,16 @@ class GlucoseListenerService : NotificationListenerService() {
 
     override fun onListenerConnected() {
         super.onListenerConnected()
+        connected = true
+        AppSettings.migrate(this)
         Speaker.init(applicationContext)
+        KeepAliveService.start(this)
     }
 
     /** Sistem dinləyicini ayırsa (məs. yaddaş azlığı), dərhal yenidən qoşulmağı xahiş edirik. */
     override fun onListenerDisconnected() {
         super.onListenerDisconnected()
+        connected = false
         try {
             requestRebind(ComponentName(this, GlucoseListenerService::class.java))
         } catch (e: Throwable) {
@@ -56,7 +60,19 @@ class GlucoseListenerService : NotificationListenerService() {
         if (!matches) return
 
         Status.saveLast(this, pkg, text, reading)
+        KeepAliveService.refresh(this)
         if (!s.enabled || reading == null) return
         Announcer.handle(this, s, reading)
+    }
+
+    override fun onDestroy() {
+        connected = false
+        super.onDestroy()
+    }
+
+    companion object {
+        @Volatile
+        var connected = false
+            private set
     }
 }
