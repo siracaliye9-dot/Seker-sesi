@@ -1,10 +1,17 @@
 # Şəkər Səsi
 
-SiBionics GS1 rəsmi tətbiqinin bildirişlərini oxuyub qlükoza dəyərini səsli deyən kiçik Android tətbiqi.
+SiBionics GS1 rəsmi tətbiqinin bildirişlərini oxuyub qlükoza dəyərini səsli deyən və **şəkər gündəliyi** aparan Android tətbiqi.
+
+## Gündəlik (2.0)
+- Sensordan gələn hər dəyər avtomatik yadda saxlanır (4 dəqiqədə ən çox bir dəfə).
+- Mikrofonu basıb Azərbaycanca danışın: “novorapid 4 vahid, 150 qram kartof fri, 200 kola”. AI agent (Google Gemini) insulini və yeməyi ayırır, karbohidratı təxmin edir; siz yoxlayıb saxlayırsınız.
+- Açar yoxdursa, sadə qaydalarla oxuyur (şəkər və insulin), karbohidratı əl ilə yazırsınız.
+- Hesabat: orta şəkər, normada keçən vaxt %, aşağı/yüksək %, dəyişkənlik, GMI, gündəlik insulin və karbohidrat, qrafik. “Hesabatı göndər” ilə WhatsApp-a və ya həkimə.
+- AI açarı: aistudio.google.com → Get API key → tətbiqdə *Ayarlar*-a yapışdırın. AI-yə yalnız qeydin mətni göndərilir; sensor dəyərləri telefondan çıxmır.
 
 > ⚠️ **Bu yalnız köməkçi alətdir.** Rəsmi SiBionics tətbiqinin alarmları əsas qalır — onları söndürməyin.
-> Bu tətbiq bildirişləri yalnız **oxuyur**, heç birini silmir və dəyişmir. Heç bir məlumat internetə göndərilmir
-> (tətbiqin internet icazəsi belə yoxdur).
+> Bu tətbiq bildirişləri yalnız **oxuyur**, heç birini silmir və dəyişmir. İnternetə yalnız AI açarı yazılıbsa,
+> səsli/yazılı qeydin mətni Google Gemini-yə göndərilir.
 
 ## Nə edir
 - SiBionics bildirişindən dəyəri tapır (`6.8 mmol/L`, `6,8`, `123 mg/dL` və s.); mətn boşdursa, bildirişin xüsusi görünüşünü də oxuyur.

@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Şəkər Səsi</title>
+<style>
+:root{color-scheme:light dark;--bg:#fff;--card:#f3f5f8;--ink:#121a22;--mut:#5a6670;--acc:#e23d64;--ok:#13805f;--lo:#2357d6;--hi:#c2410c;--line:#dde3e8}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1419;--card:#1a2129;--ink:#eef2f5;--mut:#9aa6b0;--acc:#ff6b8b;--ok:#3fcf9f;--lo:#79a6ff;--hi:#fdba74;--line:#2a333d}}
+[hidden]{display:none!important}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,Roboto,sans-serif;overflow-x:clip}
+main{max-width:760px;margin:0 auto;padding:10px 16px 64px}
+h1{font-size:30px;line-height:1.05;margin:6px 0 2px;font-weight:900}
+h2{font-size:20px;margin:26px 0 8px;font-weight:800}
+button,input,select{font:inherit;font-size:16px;color:inherit}
+button{min-height:46px;border-radius:12px;border:0;padding:0 16px;font-weight:800;background:var(--card)}
+button:disabled{opacity:.5}
+.pri{background:var(--acc);color:#fff}
+input,select,textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg);color:inherit;font:inherit;font-size:16px}
+label{display:block;font-size:14px;font-weight:700;color:var(--mut)}
+.mut{color:var(--mut);font-size:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ok{color:var(--ok)}.lo{color:var(--lo)}.hi{color:var(--hi)}
+nav{display:flex;gap:6px;position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:2}
+nav button{flex:1;padding:0 6px}
+nav button[aria-current=true]{background:var(--ink);color:var(--bg)}
+.warn{background:var(--hi);color:#fff;border-radius:14px;padding:10px 14px;margin-top:8px;font-weight:700}
+.hero{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;background:var(--card);border-radius:20px;padding:16px 18px;margin-top:6px}
+.big{font-size:64px;font-weight:900;line-height:.95;letter-spacing:-2px}
+.big small{font-size:14px;letter-spacing:0;font-weight:700;color:var(--mut);display:block;margin-top:6px}
+.tot{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px}
+.tot b{display:block;font-size:22px;font-weight:900;line-height:1.1}
+.tot span{font-size:12px;color:var(--mut)}
+.inp{margin-top:14px;border:2px solid var(--ink);border-radius:20px;padding:12px}
+.inp textarea{border:0;padding:4px;font-size:18px;resize:none;background:transparent}
+#mic{width:60px;height:60px;border-radius:50%;padding:0;display:grid;place-items:center;background:var(--acc);color:#fff}
+#go{flex:1}
+#conf{margin-top:12px;background:var(--card);border-radius:20px;padding:14px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#conf .w,.set .w{grid-column:1/-1}
+#fb{margin:0;padding-left:18px;font-size:14px}
+svg{width:100%;display:block}
+.log{list-style:none;margin:0;padding:0}
+.day{font-weight:800;margin:16px 0 4px;color:var(--mut);font-size:14px}
+.e{display:grid;grid-template-columns:60px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.e .g{font-size:24px;font-weight:900;text-align:center}
+.e .b{display:flex;gap:4px}.e .b button{min-height:40px;padding:0 10px;font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:12px}
+.stats div{background:var(--card);border-radius:16px;padding:12px 14px}
+.stats b{display:block;font-size:28px;font-weight:900;line-height:1.1}
+.stats span{font-size:13px;color:var(--mut)}
+.bar{display:flex;height:16px;border-radius:8px;overflow:hidden;margin:14px 0 4px;background:var(--card)}
+table{width:100%;border-collapse:collapse;margin-top:6px;font-size:14px}
+th,td{text-align:left;padding:7px 5px;border-bottom:1px solid var(--line)}
+th{font-size:12px;color:var(--mut)}
+.scroll{overflow-x:auto}
+.set{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:10px}
+</style>
+</head>
+<body>
+<main>
+<h1>Ümidin şəkər gündəliyi</h1>
+<div class="mut">Sensor ölçüləri özü yazılır. İnsulin və yeməyi səslə deyin.</div>
+<nav><button id="t-gun" data-v="gun">Bu gün</button><button id="t-hes" data-v="hes">Hesabat</button><button id="t-ayar" data-v="ayar">Ayarlar</button></nav>
+<div id="warn"></div>
+
+<section id="v-gun">
+<div class="hero"><div class="big" id="last">—<small>son ölçmə</small></div><div class="tot" id="tot"></div></div>
+<svg id="mini" height="150" aria-label="Son 24 saat"></svg>
+
+<div class="inp">
+<textarea id="txt" rows="2" placeholder="Məs: novorapid 4 vahid, 150 qram kartof fri, 200 kola"></textarea>
+<div class="row">
+<button id="mic" aria-label="Danış"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+<button id="go" class="pri">Oxu və hesabla</button><button id="man">Əl ilə</button>
+</div>
+<p id="st" class="mut"></p>
+</div>
+
+<form id="conf" hidden>
+<div class="w"><b id="ct">Yoxlayın və yadda saxlayın</b><div class="mut">AI səhv edə bilər — rəqəmləri yoxlayın.</div></div>
+<div class="w"><label for="f_time">Vaxt</label><input id="f_time" type="datetime-local"></div>
+<div><label for="f_glu" id="l_glu">Şəkər</label><input id="f_glu" inputmode="decimal"></div>
+<div><label for="f_carb">Karbohidrat (q)</label><input id="f_carb" inputmode="decimal"></div>
+<div><label for="f_rap" id="l_rap">Qısa insulin (vh)</label><input id="f_rap" inputmode="decimal"></div>
+<div><label for="f_lng" id="l_lng">Uzun insulin (vh)</label><input id="f_lng" inputmode="decimal"></div>
+<div class="w"><label for="f_food">Yemək</label><input id="f_food"></div>
+<ul id="fb" class="w mut"></ul>
+<div class="w"><label for="f_note">Qeyd</label><input id="f_note"></div>
+<div class="w row"><button class="pri" type="submit" style="flex:1">Yadda saxla</button><button type="button" id="cancel">Ləğv et</button></div>
+</form>
+
+<h2>Qeydlər</h2>
+<ul class="log" id="log"></ul>
+<button id="more" hidden>Daha çox göstər</button>
+</section>
+
+<section id="v-hes" hidden>
+<div class="row" style="margin-top:8px">
+<select id="rp" style="width:auto"><option value="1">Bu gün</option><option value="7" selected>Son 7 gün</option><option value="14">Son 14 gün</option><option value="30">Son 30 gün</option><option value="90">Son 90 gün</option></select>
+<button id="share" class="pri">Hesabatı göndər</button><button id="csv">CSV göndər</button>
+</div>
+<div class="stats" id="stats"></div>
+<div class="bar" id="bar"></div>
+<div class="mut" id="barl"></div>
+<svg id="ch" height="240" aria-label="Şəkər qrafiki"></svg>
+<div class="mut">Xətt — sensor, nöqtə — əl ilə ölçmə, aşağıdakı işarələr — insulin (▲) və yemək (●).</div>
+<h2>Günlər üzrə</h2>
+<div class="scroll"><table><thead><tr><th>Gün</th><th>Orta</th><th>Min–maks</th><th>Normada</th><th>Qısa</th><th>Uzun</th><th>Karb.</th></tr></thead><tbody id="days"></tbody></table></div>
+</section>
+
+<section id="v-ayar" hidden>
+<div class="set">
+<div><label for="s_rap">Qısa təsirli insulin</label><input id="s_rap" placeholder="NovoRapid"></div>
+<div><label for="s_lng">Uzun təsirli insulin</label><input id="s_lng" placeholder="Tresiba"></div>
+<div class="w"><label for="s_key">AI açarı (Google Gemini API key)</label><input id="s_key" type="password" autocomplete="off" placeholder="AIza…"><div class="mut" id="keyst"></div></div>
+<div class="w mut">Açarı almaq: telefonda <b>aistudio.google.com</b> saytını açın → Google hesabı ilə daxil olun → <b>Get API key</b> → <b>Create API key</b> → kopyalayıb bura yapışdırın. Pulsuz limit ailə istifadəsi üçün kifayətdir. AI-yə yalnız qeydin mətni gedir.</div>
+<div class="w row"><button class="pri" id="ssave">Saxla</button><span class="mut" id="sst"></span></div>
+<div class="w"><button id="snd" style="width:100%">Səs, hədlər, vahid və icazə ayarları</button><div class="mut" style="margin-top:6px">Aşağı/yuxarı hədd və mmol/L – mg/dL seçimi oradadır, gündəlik də onlardan istifadə edir.</div></div>
+</div>
+</section>
+
+<p class="mut" style="margin-top:32px">Bu proqram insulin dozası hesablamır və tövsiyə vermir — yalnız qeyd aparır. Karbohidrat AI təxminidir. Rəsmi SiBionics alarmlarını söndürməyin.</p>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const dkey=t=>{const d=new Date(t);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const hm=t=>{const d=new Date(t);return pad(d.getHours())+':'+pad(d.getMinutes())};
+const dnice=k=>{const t=dkey(Date.now()),y=dkey(Date.now()-864e5);if(k===t)return'Bu gün';if(k===y)return'Dünən';const[a,b,c]=k.split('-');return c+'.'+b+'.'+a};
+const num=v=>{if(v==null||v==='')return null;const n=parseFloat(String(v).replace(',','.'));return isFinite(n)?n:null};
+const r1=n=>Math.round(n*10)/10;
+const MG=18.0182;
+const A=window.App;
+let D={readings:[],entries:[],settings:{unitMg:false,low:3.9,high:10,rap:'',lng:'',hasKey:false,listener:true}},S=D.settings;
+let days=7,shown=30,editId=null,raw='',view='gun';
+
+const toMm=v=>v==null?null:(S.unitMg?v/MG:v);              // ekrandakı vahiddən mmol-a
+const show=m=>m==null?'—':S.unitMg?String(Math.round(m*MG)):r1(m).toFixed(1).replace('.',',');
+const unit=()=>S.unitMg?'mg/dL':'mmol/L';
+const lowM=()=>toMm(S.low),highM=()=>toMm(S.high);
+const cls=m=>m==null?'':m<lowM()?'lo':m>highM()?'hi':'ok';
+const rapN=()=>S.rap||'Qısa',lngN=()=>S.lng||'Uzun';
+
+function load(){
+  if(!A)return;
+  try{D=JSON.parse(A.data(Math.max(days,2)));S=D.settings}catch(e){}
+}
+function glucosePts(){ // [{ts,m,src}]
+  return [...D.readings.map(([ts,m])=>({ts,m,src:'s'})),...D.entries.filter(e=>e.mmol!=null).map(e=>({ts:e.ts,m:e.mmol,src:'e'}))].sort((a,b)=>a.ts-b.ts);
+}
+window.refresh=()=>{load();render()};
+window.goBack=()=>{if(!$('conf').hidden){closeConf();return true}if(view!=='gun'){go('gun');return true}return false};
+
+function go(v){view=v;for(const s of['gun','hes','ayar']){$('v-'+s).hidden=s!==v;$('t-'+s).setAttribute('aria-current',s===v)}if(v==='hes')report();if(v==='ayar')fillSet();scrollTo(0,0)}
+document.querySelector('nav').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.v)};
+
+function render(){
+  $('warn').innerHTML=S.listener?'':'<div class="warn">Sensor ölçüləri yazılmır: bildirişlərə giriş icazəsi yoxdur. Ayarlar → “Səs, hədlər… ayarları” → Bildirişlərə giriş icazəsi.</div>';
+  const g=glucosePts(),lg=g[g.length-1],today=dkey(Date.now());
+  let trend='';
+  if(lg&&lg.src==='s'){const prev=D.readings.length>1?D.readings[D.readings.length-2]:null;if(prev&&lg.ts-prev[0]<16*6e4){const d=(lg.m-prev[1])/((lg.ts-prev[0])/6e4)*5;trend=d>0.3?' ↑':d<-0.3?' ↓':d>0.1?' ↗':d<-0.1?' ↘':' →'}}
+  $('last').innerHTML=lg?`<span class="${cls(lg.m)}">${esc(show(lg.m))}${trend}</span><small>${esc(unit())} · ${esc(dkey(lg.ts)===today?hm(lg.ts):dnice(dkey(lg.ts))+' '+hm(lg.ts))} · ${lg.src==='s'?'sensor':'əl ilə'}</small>`:'—<small>hələ ölçmə yoxdur</small>';
+  const te=D.entries.filter(e=>dkey(e.ts)===today),sum=k=>r1(te.reduce((a,e)=>a+(e[k]||0),0));
+  const tg=g.filter(p=>dkey(p.ts)===today).map(p=>p.m);
+  $('tot').innerHTML=[[tg.length?show(tg.reduce((a,b)=>a+b,0)/tg.length):'—','bu gün orta'],[sum('rapid'),esc(rapN())+' insulin, vh'],[sum('long'),esc(lngN())+' insulin, vh'],[Math.round(sum('carbs')),'karbohidrat, q']].map(([v,l])=>`<div><b>${esc(v)}</b><span>${l}</span></div>`).join('');
+  $('l_glu').textContent='Şəkər ('+unit()+')';$('l_rap').textContent=rapN()+' insulin (vh)';$('l_lng').textContent=lngN()+' insulin (vh)';
+  const es=[...D.entries].sort((a,b)=>b.ts-a.ts);let h='',last='';
+  for(const e of es.slice(0,shown)){
+    const k=dkey(e.ts);if(k!==last){h+=`<li class="day">${esc(dnice(k))}</li>`;last=k}
+    const ins=[e.rapid!=null?e.rapid+' vh '+rapN():'',e.long!=null?e.long+' vh '+lngN():''].filter(Boolean).join(' · ');
+    const sub=[e.food,e.carbs!=null?'~'+Math.round(e.carbs)+' q karb.':'',e.note].filter(Boolean).join(' · ');
+    h+=`<li class="e"><span class="g ${cls(e.mmol)}">${esc(e.mmol!=null?show(e.mmol):'—')}</span><div><b>${esc(hm(e.ts))}</b>${ins?' · '+esc(ins):''}<div class="mut">${esc(sub)}</div></div><div class="b"><button data-ed="${esc(e.id)}">Düzəlt</button><button data-del="${esc(e.id)}">Sil</button></div></li>`;
+  }
+  $('log').innerHTML=h||'<li class="mut">Hələ qeyd yoxdur. Mikrofonu basıb insulini və yeməyi deyin.</li>';
+  $('more').hidden=es.length<=shown;
+  drawChart($('mini'),Date.now()-864e5,Date.now(),true);
+  if(view==='hes')report();
+}
+$('more').onclick=()=>{shown+=30;if(days<30){days=30;load()}render()};
+$('log').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.ed){const x=D.entries.find(y=>y.id===b.dataset.ed);if(x)openConf(x,x.raw,x.id)}
+  if(b.dataset.del){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Əminsiniz?';setTimeout(()=>{b.dataset.sure='';b.textContent='Sil'},4000);return}A.deleteEntry(b.dataset.del);refresh()}
+};
+
+function openConf(r,rw,id){
+  editId=id||null;raw=rw||'';
+  const foods=Array.isArray(r.foods)?r.foods:[];
+  let ts=r.ts||Date.now();
+  if(!r.ts&&typeof r.time==='string'&&/^\d{1,2}:\d{2}$/.test(r.time)){const[h,m]=r.time.split(':');const d=new Date();d.setHours(+h,+m,0,0);if(d.getTime()>Date.now()+6e5)d.setDate(d.getDate()-1);ts=d.getTime()}
+  $('f_time').value=dkey(ts)+'T'+hm(ts);
+  let gm=r.mmol??null;
+  if(gm==null&&num(r.glucose)!=null){const v=num(r.glucose);const isMg=r.unit==='mg'||(r.unit!=='mmol'&&v>33);gm=isMg?v/MG:v}
+  $('f_glu').value=gm!=null?show(gm):'';
+  $('f_rap').value=r.rapid??'';$('f_lng').value=r.long??'';
+  $('f_carb').value=r.carbs!=null?Math.round(r.carbs):foods.length?Math.round(foods.reduce((a,f)=>a+(num(f.carbs)||0),0)):'';
+  $('f_food').value=r.food??foods.map(f=>[f.name,f.amount].filter(Boolean).join(' ')).join(', ');
+  $('f_note').value=r.note??'';
+  $('fb').innerHTML=foods.map(f=>`<li>${esc([f.name,f.amount].filter(Boolean).join(' '))}: ~${esc(num(f.carbs)??'?')} q karb.</li>`).join('');
+  $('ct').textContent=id?'Qeydi düzəlt':'Yoxlayın və yadda saxlayın';
+  $('conf').hidden=false;$('conf').scrollIntoView({block:'start',behavior:'smooth'});
+}
+function closeConf(){$('conf').hidden=true;editId=null;raw=''}
+$('cancel').onclick=closeConf;
+$('man').onclick=()=>openConf(localParse($('txt').value),$('txt').value.trim());
+
+// Açar yoxdursa sadə qaydalarla oxu
+function localParse(t){
+  const r={foods:[]};if(!t)return r;const s=t.toLowerCase();
+  let m=s.match(/(ş|s)[əe]k[əe]r\D{0,4}(\d+(?:[.,]\d+)?)/);if(m)r.glucose=num(m[2]);
+  m=s.match(/(lantus|tresiba|levemir|toujeo|basaglar|uzun)\D{0,4}(\d+(?:[.,]\d+)?)/);if(m)r.long=num(m[2]);
+  m=s.match(/(nov\w*|humalog|apidra|fiasp|aktrapid|qısa|qisa)\D{0,4}(\d+(?:[.,]\d+)?)/)||s.match(/(\d+(?:[.,]\d+)?)\s*(vh|vahid|ed\b|ədəd|unit)/);
+  if(m&&r.long==null)r.rapid=num(/\d/.test(m[1])?m[1]:m[2]);
+  return r;
+}
+
+$('go').onclick=()=>{
+  const t=$('txt').value.trim();
+  if(!t){$('st').textContent='Əvvəlcə mikrofonu basıb danışın və ya yazın.';return}
+  if(!S.hasKey){$('st').textContent='AI açarı yoxdur (Ayarlar). Sadə qaydalarla oxudum — yeməyin karbohidratını özünüz yazın.';openConf(localParse(t),t);return}
+  $('go').disabled=true;$('st').textContent='AI oxuyur…';A.parse(t);
+};
+window.onParsed=r=>{$('go').disabled=false;$('st').textContent='';openConf(r&&typeof r==='object'?r:{},$('txt').value.trim())};
+window.onParseError=m=>{$('go').disabled=false;const t=$('txt').value.trim();
+  $('st').textContent=m==='nokey'?'AI açarı yoxdur — Ayarlarda əlavə edin.':/40[03]|API key|invalid/i.test(m)?'AI açarı yanlışdır — Ayarlarda yoxlayın.':/429|quota|exhaust/i.test(m)?'AI limiti doldu, bir az sonra yenidən cəhd edin.':/Unable to resolve|timeout|failed to connect/i.test(m)?'İnternet yoxdur. Sadə qaydalarla oxudum.':'AI cavab vermədi ('+String(m).slice(0,60)+'). Sadə qaydalarla oxudum.';
+  openConf(localParse(t),t)};
+
+$('mic').onclick=()=>{$('st').textContent='Danışın…';A.voice()};
+window.onVoice=t=>{if(!t){$('st').textContent='Səs tanınmadı, yenidən cəhd edin.';return}$('txt').value=($('txt').value.trim()+' '+t).trim();$('st').textContent='';$('go').click()};
+
+$('conf').onsubmit=e=>{
+  e.preventDefault();
+  const ts=new Date($('f_time').value).getTime()||Date.now();
+  const gv=num($('f_glu').value),o={id:editId||('e'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)),ts,mmol:toMm(gv),rapid:num($('f_rap').value),long:num($('f_lng').value),carbs:num($('f_carb').value),food:$('f_food').value.trim(),note:$('f_note').value.trim(),raw};
+  if(o.mmol==null&&o.rapid==null&&o.long==null&&o.carbs==null&&!o.food){$('st').textContent='Heç olmasa bir rəqəm və ya yemək yazın.';return}
+  if(o.mmol!=null&&(o.mmol<1||o.mmol>35)){$('st').textContent='Şəkər rəqəmi qeyri-adidir — vahidi yoxlayın ('+unit()+').';return}
+  if(!A.saveEntry(JSON.stringify(o))){$('st').textContent='Yadda saxlamaq olmadı.';return}
+  closeConf();$('txt').value='';$('st').textContent='✓ Yadda saxlandı';refresh();
+};
+
+function drawChart(svg,x0,x1,mini){
+  const W=svg.clientWidth||340,H=mini?150:240,pl=34,pr=6,pt=8,pb=mini?20:34;
+  const g=glucosePts().filter(p=>p.ts>=x0&&p.ts<=x1),es=D.entries.filter(e=>e.ts>=x0&&e.ts<=x1);
+  const ymax=Math.max(S.unitMg?15:13,...g.map(p=>p.m))+.5,ymin=2;
+  const X=t=>pl+(t-x0)/(x1-x0||1)*(W-pl-pr),Y=v=>pt+(1-(Math.max(ymin,v)-ymin)/(ymax-ymin))*(H-pt-pb);
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  let o=`<rect x="${pl}" y="${Y(highM())}" width="${W-pl-pr}" height="${Math.max(0,Y(lowM())-Y(highM()))}" fill="var(--ok)" opacity=".12"/>`;
+  for(const v of[lowM(),highM()])o+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${pl-5}" y="${Y(v)+4}" text-anchor="end" font-size="11" fill="var(--mut)">${esc(show(v))}</text>`;
+  const span=x1-x0,lab=span<=1.1*864e5?[[x0,hm(x0)],[x0+span/2,hm(x0+span/2)],[x1,'indi']]:[[x0,dnice(dkey(x0))],[x1,'Bu gün']];
+  lab.forEach(([t,l],i)=>o+=`<text x="${X(t)}" y="${H-(mini?5:19)}" font-size="11" fill="var(--mut)" text-anchor="${i===0?'start':i===lab.length-1?'end':'middle'}">${esc(l)}</text>`);
+  // sensor xətti — 20 dəq.-dən böyük boşluqda qırılır
+  const s=g.filter(p=>p.src==='s');let seg=[],path='';
+  for(let i=0;i<s.length;i++){if(i&&s[i].ts-s[i-1].ts>20*6e4){path+=seg.length>1?`<polyline fill="none" stroke="var(--ink)" stroke-width="2" points="${seg.join(' ')}"/>`:'';seg=[]}seg.push(X(s[i].ts).toFixed(1)+','+Y(s[i].m).toFixed(1))}
+  if(seg.length>1)path+=`<polyline fill="none" stroke="var(--ink)" stroke-width="2" points="${seg.join(' ')}"/>`;
+  o+=path;
+  o+=s.filter(p=>p.m<lowM()||p.m>highM()).map(p=>`<circle cx="${X(p.ts)}" cy="${Y(p.m)}" r="2.2" fill="var(--${cls(p.m)})"/>`).join('');
+  o+=g.filter(p=>p.src==='e').map(p=>`<circle cx="${X(p.ts)}" cy="${Y(p.m)}" r="5" fill="var(--${cls(p.m)})" stroke="var(--bg)" stroke-width="1.5"/>`).join('');
+  if(!mini){const yb=H-8;o+=es.map(e=>(e.rapid!=null||e.long!=null?`<text x="${X(e.ts)}" y="${yb}" font-size="11" text-anchor="middle" fill="var(--acc)">▲</text>`:'')+(e.carbs?`<circle cx="${X(e.ts)}" cy="${yb-14}" r="3.5" fill="var(--hi)"/>`:'')).join('')}
+  else o+=es.filter(e=>e.rapid!=null||e.long!=null).map(e=>`<text x="${X(e.ts)}" y="${pt+10}" font-size="10" text-anchor="middle" fill="var(--acc)">▼${esc(e.rapid??e.long)}</text>`).join('');
+  if(!g.length)o+=`<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="var(--mut)" font-size="13">${mini?'Son 24 saatda ölçmə yoxdur':'Ölçmə yoxdur'}</text>`;
+  svg.innerHTML=o;
+}
+
+function range(n){const s=new Date();s.setHours(0,0,0,0);s.setDate(s.getDate()-(n-1));return s.getTime()}
+function stats(n){
+  const x0=range(n),g=glucosePts().filter(p=>p.ts>=x0),es=D.entries.filter(e=>e.ts>=x0),ms=g.map(p=>p.m);
+  const dd={};for(const p of g)(dd[dkey(p.ts)]??={g:[],e:[]}).g.push(p.m);for(const e of es)(dd[dkey(e.ts)]??={g:[],e:[]}).e.push(e);
+  const dn=Math.max(1,Object.keys(dd).length),sum=k=>es.reduce((a,e)=>a+(e[k]||0),0);
+  const lo=ms.filter(m=>m<lowM()).length,hi=ms.filter(m=>m>highM()).length,avg=ms.length?ms.reduce((a,b)=>a+b,0)/ms.length:null;
+  const sd=ms.length>1?Math.sqrt(ms.reduce((a,m)=>a+(m-avg)**2,0)/(ms.length-1)):null;
+  return{g,es,dd,ms,avg,sd,lo,hi,ok:ms.length-lo-hi,min:ms.length?Math.min(...ms):null,max:ms.length?Math.max(...ms):null,sens:g.filter(p=>p.src==='s').length,rap:r1(sum('rapid')/dn),lng:r1(sum('long')/dn),carb:Math.round(sum('carbs')/dn)};
+}
+function report(){
+  if(days<+$('rp').value){days=+$('rp').value;load()}
+  const n=+$('rp').value,s=stats(n),c=s.ms.length,p=x=>c?Math.round(x/c*100):0;
+  const gmi=s.avg!=null&&s.sens>=200?(3.31+0.02392*s.avg*MG).toFixed(1).replace('.',',')+'%':'—';
+  const cv=s.sd!=null&&s.avg?Math.round(s.sd/s.avg*100)+'%':'—';
+  $('stats').innerHTML=[[show(s.avg),'orta şəkər, '+unit(),cls(s.avg)],[c?p(s.ok)+'%':'—','normada ('+show(lowM())+'–'+show(highM())+')','ok'],[c?p(s.lo)+'%':'—','aşağı',s.lo?'lo':''],[c?p(s.hi)+'%':'—','yüksək',s.hi?'hi':''],[s.min!=null?show(s.min)+'–'+show(s.max):'—','ən aşağı – ən yüksək',''],[cv,'dəyişkənlik (CV)',''],[gmi,'GMI (təxmini HbA1c)',''],[s.rap,'gündə '+esc(rapN())+', vh',''],[s.lng,'gündə '+esc(lngN())+', vh',''],[s.carb,'gündə karbohidrat, q','']].map(([v,l,k])=>`<div><b class="${k}">${esc(v)}</b><span>${l}</span></div>`).join('');
+  $('bar').innerHTML=c?`<i style="width:${p(s.lo)}%;background:var(--lo)"></i><i style="width:${p(s.ok)}%;background:var(--ok)"></i><i style="width:${p(s.hi)}%;background:var(--hi)"></i>`:'';
+  $('barl').textContent=c?`Aşağı ${p(s.lo)}% · Normada ${p(s.ok)}% · Yüksək ${p(s.hi)}% · ${s.sens} sensor + ${c-s.sens} əl ilə ölçmə`:'Bu dövrdə ölçmə yoxdur.';
+  $('days').innerHTML=Object.entries(s.dd).sort((a,b)=>a[0]<b[0]?1:-1).map(([k,v])=>{const g=v.g,av=g.length?g.reduce((a,b)=>a+b,0)/g.length:null,ok=g.filter(m=>m>=lowM()&&m<=highM()).length,sm=f=>r1(v.e.reduce((a,e)=>a+(e[f]||0),0));return`<tr><td>${esc(dnice(k))}</td><td class="${cls(av)}">${esc(show(av))}</td><td>${g.length?esc(show(Math.min(...g))+'–'+show(Math.max(...g))):'—'}</td><td>${g.length?Math.round(ok/g.length*100)+'%':'—'}</td><td>${sm('rapid')}</td><td>${sm('long')}</td><td>${Math.round(sm('carbs'))}</td></tr>`}).join('');
+  drawChart($('ch'),range(n),n===1?range(1)+864e5:Date.now(),false);
+}
+$('rp').onchange=report;
+$('share').onclick=()=>{
+  const n=+$('rp').value,s=stats(n),c=s.ms.length,p=x=>c?Math.round(x/c*100):0;
+  const L=[`Ümid — şəkər hesabatı (${$('rp').selectedOptions[0].textContent.toLowerCase()})`,`Orta: ${show(s.avg)} ${unit()}; ən aşağı–ən yüksək: ${show(s.min)}–${show(s.max)}`,`Normada (${show(lowM())}–${show(highM())}): ${p(s.ok)}%; aşağı ${p(s.lo)}%; yüksək ${p(s.hi)}%`,`Gündə orta: ${rapN()} ${s.rap} vh, ${lngN()} ${s.lng} vh, karbohidrat ~${s.carb} q`,'',...Object.entries(s.dd).sort().map(([k,v])=>{const g=v.g,av=g.length?g.reduce((a,b)=>a+b,0)/g.length:null;return`${dnice(k)}: orta ${show(av)}, ${g.length?show(Math.min(...g))+'–'+show(Math.max(...g)):'—'}`}),'','Qeydlər:',...s.es.map(e=>`${dkey(e.ts).slice(5)} ${hm(e.ts)}${e.mmol!=null?' | şəkər '+show(e.mmol):''}${e.rapid!=null?' | '+rapN()+' '+e.rapid:''}${e.long!=null?' | '+lngN()+' '+e.long:''}${e.food?' | '+e.food:''}${e.carbs!=null?' (~'+Math.round(e.carbs)+' q)':''}`)];
+  A.share(L.join('\n'));
+};
+$('csv').onclick=()=>{
+  const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"',n=+$('rp').value,s=stats(n);
+  const rows=[['tarix','saat','menbe','seker_'+(S.unitMg?'mgdl':'mmol'),'qisa_insulin','uzun_insulin','karbohidrat_q','yemek','qeyd']];
+  for(const p of s.g.filter(p=>p.src==='s'))rows.push([dkey(p.ts),hm(p.ts),'sensor',show(p.m),'','','','','']);
+  for(const e of s.es)rows.push([dkey(e.ts),hm(e.ts),'qeyd',e.mmol!=null?show(e.mmol):'',e.rapid,e.long,e.carbs,e.food,e.note]);
+  rows.sort((a,b)=>(a[0]+a[1]<b[0]+b[1]?-1:1));
+  A.share(rows.map(r=>r.map(q).join(',')).join('\n'));
+};
+
+function fillSet(){$('s_rap').value=S.rap||'';$('s_lng').value=S.lng||'';$('s_key').value='';$('keyst').textContent=S.hasKey?'✓ Açar saxlanıb. Dəyişmək üçün yenisini yazın.':'Açar hələ yoxdur — AI karbohidratı hesablaya bilmir.'}
+$('ssave').onclick=()=>{const o={rap:$('s_rap').value,lng:$('s_lng').value};const k=$('s_key').value.trim();if(k)o.key=k;A.saveJournal(JSON.stringify(o));refresh();fillSet();$('sst').textContent='✓ Saxlandı'};
+$('snd').onclick=()=>A.openSettings();
+
+addEventListener('resize',()=>render());
+go('gun');refresh();
+}
+</script>
+</body>
+</html>

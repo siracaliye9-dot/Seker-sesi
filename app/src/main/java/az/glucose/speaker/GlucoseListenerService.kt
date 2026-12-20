@@ -60,6 +60,9 @@ class GlucoseListenerService : NotificationListenerService() {
         if (!matches) return
 
         Status.saveLast(this, pkg, text, reading)
+        if (reading != null) {
+            try { Db.get(this).addSensor(reading.mmol) } catch (e: Throwable) { }
+        }
         KeepAliveService.refresh(this)
         if (!s.enabled || reading == null) return
         Announcer.handle(this, s, reading)
