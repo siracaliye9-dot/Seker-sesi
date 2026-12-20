@@ -241,19 +241,37 @@ Qaydalar:
 - Hər yeməyin karbohidratını qramla təxmin et. Miqdar yoxdursa 7 yaşlı uşaq porsiyası götür və amount-da "porsiya" yaz.
 - İndiki vaxt ${hm(Date.now())}. Qeyddə vaxt deyilibsə ("səhər 8-də", "saat 13:30") onu HH:MM yaz, yoxsa null.
 - Heç vaxt doza tövsiyəsi vermə. Bilmədiyini null qoy.
+Nümunələr:
+"seker 140 novrper 4" → {"glucose":140,"unit":"mg","rapid":4,"long":null,"foods":[],"time":null,"note":""}
+"Şəkər 85, 4 vh, 150 kartof free, 200 kola" → {"glucose":85,"unit":"mg","rapid":4,"long":null,"foods":[{"name":"kartof fri","amount":"150 q","carbs":50},{"name":"kola","amount":"200 ml","carbs":21}],"time":null,"note":""}
+"gecə tresiba 8 vurduq" → {"glucose":null,"unit":null,"rapid":null,"long":8,"foods":[],"time":null,"note":""}
+"səhər 8də 6.5 idi, 2 vahid, bir dilim çörək və yumurta" → {"glucose":6.5,"unit":"mmol","rapid":2,"long":null,"foods":[{"name":"çörək","amount":"1 dilim","carbs":15},{"name":"yumurta","amount":"1 ədəd","carbs":1}],"time":"08:00","note":""}
 Format: {"glucose":number|null,"unit":"mg"|"mmol"|null,"rapid":number|null,"long":number|null,"foods":[{"name":string,"amount":string,"carbs":number}],"time":string|null,"note":string}
 Qeyd: """${t}"""`;
 
+// Sürətli modellər əvvəl; işləyən model yadda saxlanır ki, hər dəfə axtarılmasın
+const MODELS=['gemini-flash-lite-latest','gemini-2.5-flash-lite','gemini-flash-latest','gemini-2.5-flash','gemini-2.0-flash'];
 async function ai(t){
-  const body=JSON.stringify({contents:[{role:'user',parts:[{text:prompt(t)}]}],generationConfig:{responseMimeType:'application/json',temperature:0.1}});
+  const base={contents:[{role:'user',parts:[{text:prompt(t)}]}],generationConfig:{responseMimeType:'application/json',temperature:0.1,maxOutputTokens:600}};
+  let saved=null;try{saved=localStorage.getItem('aiModel')}catch{}
+  const list=saved?[saved,...MODELS.filter(m=>m!==saved)]:MODELS;
   let err='model tapılmadı';
-  for(const m of['gemini-flash-latest','gemini-2.5-flash','gemini-2.0-flash']){
-    const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(S.aiKey)}`,{method:'POST',headers:{'Content-Type':'application/json'},body});
-    if(r.status===404){continue}
-    const j=await r.json().catch(()=>({}));
-    if(!r.ok){err=r.status+': '+(j.error?.message||'');break}
-    const tx=j.candidates?.[0]?.content?.parts?.[0]?.text||'{}';
-    return JSON.parse(tx.replace(/^```(json)?|```$/g,'').trim());
+  for(const m of list){
+    for(const think of[true,false]){
+      const body=structuredClone(base);if(think)body.generationConfig.thinkingConfig={thinkingBudget:0};
+      const ac=new AbortController(),to=setTimeout(()=>ac.abort(),20000);
+      let r;
+      try{r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(S.aiKey)}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:ac.signal})}
+      catch(e){clearTimeout(to);throw new Error(e.name==='AbortError'?'timeout':'internet')}
+      clearTimeout(to);
+      if(r.status===404)break;                       // bu model yoxdur → növbəti
+      const j=await r.json().catch(()=>({}));
+      if(r.status===400&&think&&/think/i.test(j.error?.message||''))continue; // düşünmə ayarını qəbul etmir → onsuz
+      if(!r.ok){err=r.status+': '+(j.error?.message||'');if(r.status===429||r.status>=500)break;throw new Error(err)}
+      const tx=j.candidates?.[0]?.content?.parts?.map(p=>p.text||'').join('')||'{}';
+      try{localStorage.setItem('aiModel',m)}catch{}
+      return JSON.parse(tx.replace(/^```(json)?|```$/g,'').trim());
+    }
   }
   throw new Error(err);
 }
@@ -265,22 +283,36 @@ async function saveEntry(o,id){
   return e;
 }
 
+function showDone(e,note,busy){
+  const parts=[e.mmol!=null?'şəkər '+show(e.mmol):'',ins(e),e.food,e.carbs!=null?'~'+Math.round(e.carbs)+' q karbohidrat':''].filter(Boolean);
+  $('done').innerHTML=`<b>✓ Yadda saxlandı</b> · ${esc(hm(e.ts))}<div>${esc(parts.join(' · ')||e.raw)}</div>${busy?'<div class="mut">Agent yeməyi və karbohidratı dəqiqləşdirir…</div>':''}${note?`<div class="mut">${esc(note)}</div>`:''}<div class="row" style="margin-top:8px"><button data-ed="${esc(e.id)}">Düzəlt</button></div>`;
+  $('done').hidden=false;
+}
+const has=o=>o.mmol!=null||o.rapid!=null||o.long!=null||o.carbs!=null;
 $('go').onclick=async()=>{
   const t=$('txt').value.trim();
   if(!t){$('st').textContent='Əvvəlcə mikrofonu basıb danışın və ya yazın.';return}
   if(!db){$('st').textContent='Hələ qoşulmayıb, bir az gözləyin.';return}
-  $('go').disabled=true;$('done').hidden=true;
-  let o,note='';
-  if(S.aiKey){$('st').textContent='Agent oxuyur…';try{o=fromAi(await ai(t),t)}catch(e){note=/40[03]|key/i.test(e.message)?'AI açarı yanlışdır (Ayarlar). ':/429|quota/i.test(e.message)?'AI limiti doldu. ':'AI cavab vermədi. ';o=fromAi(localParse(t),t)}}
-  else{note='AI açarı yoxdur (Ayarlar) — sadə oxudum. ';o=fromAi(localParse(t),t)}
-  $('go').disabled=false;$('st').textContent='';
-  if(o.mmol==null&&o.rapid==null&&o.long==null&&o.carbs==null&&!o.food){$('st').textContent=note+'Heç nə tapmadım — əl ilə yazın.';openConf(o,t);return}
-  if(o.mmol!=null&&(o.mmol<1||o.mmol>35)){$('st').textContent=note+'Şəkər rəqəmi qeyri-adidir — yoxlayın.';openConf(o,t);return}
-  try{const e=await saveEntry(o);$('txt').value='';
-    const parts=[e.mmol!=null?'şəkər '+show(e.mmol):'',ins(e),e.food,e.carbs!=null?'~'+Math.round(e.carbs)+' q karbohidrat':''].filter(Boolean);
-    $('done').innerHTML=`<b>✓ Yadda saxlandı</b> · ${esc(hm(e.ts))}<div>${esc(parts.join(' · '))}</div>${note?`<div class="mut">${esc(note)}</div>`:''}<div class="row" style="margin-top:8px"><button data-ed="${esc(e.id)}">Düzəlt</button></div>`;
-    $('done').hidden=false}
-  catch{$('st').textContent='Yadda saxlamaq olmadı — interneti yoxlayın.';openConf(o,t)}
+  $('txt').value='';$('st').textContent='';
+  // 1) Dərhal: sadə qaydalarla tapılanı saxla (gözləmədən)
+  const quick=fromAi(localParse(t),t);
+  if(quick.mmol!=null&&(quick.mmol<1||quick.mmol>35))quick.mmol=null;
+  let saved=null;
+  if(has(quick)){quick.food=S.aiKey?'':t;try{saved=await saveEntry(quick);showDone(saved,'',!!S.aiKey)}catch{}}
+  else if(S.aiKey){$('done').hidden=false;$('done').innerHTML='<b>Agent oxuyur…</b><div class="mut">'+esc(t)+'</div>'}
+  if(!S.aiKey){if(!saved){$('st').textContent='AI açarı yoxdur — rəqəm tapmadım, əl ilə yazın.';openConf(quick,t)}else showDone(saved,'AI açarı yoxdur (Ayarlar) — yalnız rəqəmləri götürdüm.');return}
+  // 2) Arxada: agent tam başa düşüb eyni qeydi yeniləyir
+  try{
+    const o=fromAi(await ai(t),t);
+    if(o.mmol!=null&&(o.mmol<1||o.mmol>35))o.mmol=null;
+    if(saved){o.ts=o.ts!==Date.now()&&o.ts<saved.ts-6e5?o.ts:saved.ts;for(const k of['mmol','rapid','long'])if(o[k]==null)o[k]=saved[k]}
+    if(!has(o)&&!o.food){if(!saved){$('done').hidden=true;$('st').textContent='Agent heç nə tapmadı — əl ilə yazın.';openConf(quick,t)}return}
+    const e=await saveEntry(o,saved?.id);showDone(e,'')
+  }catch(err){
+    const m=err.message||'',why=m==='timeout'?'Agent gec cavab verdi':m==='internet'?'İnternet yoxdur':/400|403|key/i.test(m)?'AI açarı yanlışdır (Ayarlar)':/429|quota/i.test(m)?'AI limiti doldu':'Agent cavab vermədi';
+    if(saved){await saveEntry({...saved,food:saved.food||t},saved.id).catch(()=>{});showDone({...saved,food:saved.food||t},why+' — rəqəmlər saxlandı, karbohidratı “Düzəlt” ilə yazın.')}
+    else{$('done').hidden=true;$('st').textContent=why+' — əl ilə yazın.';openConf(quick,t)}
+  }
 };
 $('done').onclick=e=>{const b=e.target.closest('button');if(!b)return;const x=E.find(y=>y.id===b.dataset.ed);if(x)openConf(x,x.raw,x.id)};
 
