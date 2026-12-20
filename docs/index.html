@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Şəkər Səsi</title>
+<meta name="theme-color" content="#0f1419">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Şəkər Səsi">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+:root{color-scheme:light dark;--bg:#fff;--card:#f3f5f8;--ink:#121a22;--mut:#5a6670;--acc:#e23d64;--ok:#13805f;--lo:#2357d6;--hi:#c2410c;--line:#dde3e8}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1419;--card:#1a2129;--ink:#eef2f5;--mut:#9aa6b0;--acc:#ff6b8b;--ok:#3fcf9f;--lo:#79a6ff;--hi:#fdba74;--line:#2a333d}}
+[hidden]{display:none!important}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,system-ui,Roboto,sans-serif;overflow-x:clip;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+main{max-width:760px;margin:0 auto;padding:10px 16px 64px}
+h1{font-size:30px;line-height:1.05;margin:6px 0 2px;font-weight:900}
+h2{font-size:20px;margin:26px 0 8px;font-weight:800}
+button,input,select{font:inherit;font-size:16px;color:inherit}
+button{min-height:46px;border-radius:12px;border:0;padding:0 16px;font-weight:800;background:var(--card);cursor:pointer}
+button:disabled{opacity:.5}
+.pri{background:var(--acc);color:#fff}
+input,select,textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg);color:inherit;font:inherit;font-size:16px}
+label{display:block;font-size:14px;font-weight:700;color:var(--mut)}
+.mut{color:var(--mut);font-size:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ok{color:var(--ok)}.lo{color:var(--lo)}.hi{color:var(--hi)}
+nav{display:flex;gap:6px;position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:2}
+nav button{flex:1;padding:0 6px}
+nav button[aria-current=true]{background:var(--ink);color:var(--bg)}
+.warn{background:var(--hi);color:#fff;border-radius:14px;padding:10px 14px;margin-top:8px;font-weight:700}
+.hero{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;background:var(--card);border-radius:20px;padding:16px 18px;margin-top:6px}
+.big{font-size:64px;font-weight:900;line-height:.95;letter-spacing:-2px}
+.big small{font-size:14px;letter-spacing:0;font-weight:700;color:var(--mut);display:block;margin-top:6px}
+.tot{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px}
+.tot b{display:block;font-size:22px;font-weight:900;line-height:1.1}
+.tot span{font-size:12px;color:var(--mut)}
+.inp{margin-top:14px;border:2px solid var(--ink);border-radius:20px;padding:12px}
+.inp textarea{border:0;padding:4px;font-size:18px;resize:none;background:transparent}
+#mic{width:60px;height:60px;border-radius:50%;padding:0;display:grid;place-items:center;background:var(--acc);color:#fff}
+#mic.on{background:var(--ink);color:var(--bg)}
+#go{flex:1}
+#done{margin-top:10px;background:var(--card);border-radius:16px;padding:12px 14px;border-left:5px solid var(--ok)}
+#conf{margin-top:12px;background:var(--card);border-radius:20px;padding:14px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#conf .w,.set .w{grid-column:1/-1}
+svg{width:100%;display:block}
+.log{list-style:none;margin:0;padding:0}
+.day{font-weight:800;margin:16px 0 4px;color:var(--mut);font-size:14px}
+.e{display:grid;grid-template-columns:60px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.e .g{font-size:24px;font-weight:900;text-align:center}
+.e .b{display:flex;gap:4px}.e .b button{min-height:40px;padding:0 10px;font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:12px}
+.stats div{background:var(--card);border-radius:16px;padding:12px 14px}
+.stats b{display:block;font-size:28px;font-weight:900;line-height:1.1}
+.stats span{font-size:13px;color:var(--mut)}
+.bar{display:flex;height:16px;border-radius:8px;overflow:hidden;margin:14px 0 4px;background:var(--card)}
+table{width:100%;border-collapse:collapse;margin-top:6px;font-size:14px}
+th,td{text-align:left;padding:7px 5px;border-bottom:1px solid var(--line)}
+th{font-size:12px;color:var(--mut)}
+.scroll{overflow-x:auto}
+.set{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:10px}
+</style>
+</head>
+<body>
+<main>
+<h1>Ümidin şəkər gündəliyi</h1>
+<div class="mut" id="sync">Qoşulur…</div>
+<nav><button id="t-gun" data-v="gun">Bu gün</button><button id="t-hes" data-v="hes">Hesabat</button><button id="t-ayar" data-v="ayar">Ayarlar</button></nav>
+<div id="warn"></div>
+
+<section id="v-gun">
+<div class="hero"><div class="big" id="last">—<small>son ölçmə</small></div><div class="tot" id="tot"></div></div>
+<svg id="mini" height="150" aria-label="Son 24 saat"></svg>
+
+<div class="inp">
+<textarea id="txt" rows="2" placeholder="Danışın və ya yazın: novorapid 4 vahid, 150 qram kartof fri, 200 kola"></textarea>
+<div class="row">
+<button id="mic" aria-label="Danış"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+<button id="go" class="pri">Göndər</button><button id="man">Əl ilə</button>
+</div>
+<p id="st" class="mut"></p>
+<div id="done" hidden></div>
+</div>
+
+<form id="conf" hidden>
+<div class="w"><b id="ct">Qeyd</b></div>
+<div class="w"><label for="f_time">Vaxt</label><input id="f_time" type="datetime-local"></div>
+<div><label for="f_glu" id="l_glu">Şəkər</label><input id="f_glu" inputmode="decimal"></div>
+<div><label for="f_carb">Karbohidrat (q)</label><input id="f_carb" inputmode="decimal"></div>
+<div><label for="f_rap" id="l_rap">Qısa insulin (vh)</label><input id="f_rap" inputmode="decimal"></div>
+<div><label for="f_lng" id="l_lng">Uzun insulin (vh)</label><input id="f_lng" inputmode="decimal"></div>
+<div class="w"><label for="f_food">Yemək</label><input id="f_food"></div>
+<div class="w"><label for="f_note">Qeyd</label><input id="f_note"></div>
+<div class="w row"><button class="pri" type="submit" style="flex:1">Yadda saxla</button><button type="button" id="cancel">Ləğv et</button></div>
+</form>
+
+<h2>Qeydlər</h2>
+<ul class="log" id="log"></ul>
+<button id="more" hidden>Daha çox göstər</button>
+</section>
+
+<section id="v-hes" hidden>
+<div class="row" style="margin-top:8px">
+<select id="rp" style="width:auto"><option value="1">Bu gün</option><option value="7" selected>Son 7 gün</option><option value="14">Son 14 gün</option><option value="30">Son 30 gün</option><option value="90">Son 90 gün</option></select>
+<button id="share" class="pri">Hesabatı göndər</button><button id="csv">CSV</button>
+</div>
+<p class="mut" id="shst"></p>
+<div class="stats" id="stats"></div>
+<div class="bar" id="bar"></div>
+<div class="mut" id="barl"></div>
+<svg id="ch" height="240" aria-label="Şəkər qrafiki"></svg>
+<div class="mut">Xətt — sensor, nöqtə — əl ilə ölçmə, aşağıdakı işarələr — insulin (▲) və yemək (●).</div>
+<h2>Günlər üzrə</h2>
+<div class="scroll"><table><thead><tr><th>Gün</th><th>Orta</th><th>Min–maks</th><th>Normada</th><th>Qısa</th><th>Uzun</th><th>Karb.</th></tr></thead><tbody id="days"></tbody></table></div>
+</section>
+
+<section id="v-ayar" hidden>
+<p class="mut">Ayarlar bütün ailə üçün eynidir.</p>
+<div class="set">
+<div><label for="s_unit">Vahid</label><select id="s_unit"><option value="mg">mg/dL</option><option value="mmol">mmol/L</option></select></div>
+<div></div>
+<div><label for="s_lo">Aşağı hədd</label><input id="s_lo" inputmode="decimal"></div>
+<div><label for="s_hi">Yuxarı hədd</label><input id="s_hi" inputmode="decimal"></div>
+<div><label for="s_rap">Qısa təsirli insulin</label><input id="s_rap" placeholder="NovoRapid"></div>
+<div><label for="s_lng">Uzun təsirli insulin</label><input id="s_lng" placeholder="Tresiba"></div>
+<div class="w"><label for="s_key">AI açarı (Google Gemini)</label><input id="s_key" type="password" autocomplete="off" placeholder="AIza…"><div class="mut" id="keyst"></div></div>
+<div class="w mut">Açarı almaq: <b>aistudio.google.com</b> → Google hesabı ilə daxil olun → <b>Get API key</b> → <b>Create API key</b> → kopyalayıb bura yapışdırın. Bir dəfə yazmaq kifayətdir — bütün telefonlarda işləyəcək.</div>
+<div class="w row"><button class="pri" id="ssave">Saxla</button><span class="mut" id="sst"></span></div>
+<div class="w" id="andset" hidden><button id="snd" style="width:100%">Səs və sensor ayarları (bu telefon)</button></div>
+<div class="w mut"><b>Ekrana əlavə etmək:</b> iPhone — Safari-də aşağıdakı “Paylaş” düyməsi → “Əsas ekrana əlavə et”. Android — Chrome menyusu (⋮) → “Əsas ekrana əlavə et”.</div>
+</div>
+</section>
+
+<p class="mut" style="margin-top:32px">Bu proqram insulin dozası hesablamır və tövsiyə vermir — yalnız qeyd aparır. Karbohidrat AI təxminidir. Rəsmi SiBionics alarmlarını söndürməyin.</p>
+</main>
+
+<script type="module">
+const V='10.12.2';
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const dkey=t=>{const d=new Date(t);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const hm=t=>{const d=new Date(t);return pad(d.getHours())+':'+pad(d.getMinutes())};
+const dnice=k=>{const t=dkey(Date.now()),y=dkey(Date.now()-864e5);if(k===t)return'Bu gün';if(k===y)return'Dünən';const[a,b,c]=k.split('-');return c+'.'+b+'.'+a};
+const num=v=>{if(v==null||v==='')return null;const n=parseFloat(String(v).replace(',','.'));return isFinite(n)?n:null};
+const r1=n=>Math.round(n*10)/10;
+const MG=18.0182;
+const A=window.App; // Android tətbiqinin körpüsü (varsa)
+
+let R=[],E=[],S={unit:'mg',lo:70,hi:180,rap:'',lng:'',aiKey:''};
+let days=7,shown=30,editId=null,raw='',view='gun',fs=null,db=null,unsubR=null;
+
+const isMg=()=>S.unit!=='mmol';
+const toMm=v=>v==null?null:(isMg()?v/MG:v);
+const show=m=>m==null||!isFinite(m)?'—':isMg()?String(Math.round(m*MG)):r1(m).toFixed(1).replace('.',',');
+const unit=()=>isMg()?'mg/dL':'mmol/L';
+const lowM=()=>toMm(num(S.lo)??(isMg()?70:3.9)),highM=()=>toMm(num(S.hi)??(isMg()?180:10));
+const cls=m=>m==null?'':m<lowM()?'lo':m>highM()?'hi':'ok';
+const rapN=()=>S.rap||'Qısa',lngN=()=>S.lng||'Uzun';
+const glucosePts=()=>[...R.map(r=>({ts:r.ts,m:r.mmol,src:'s'})),...E.filter(e=>e.mmol!=null).map(e=>({ts:e.ts,m:e.mmol,src:'e'}))].sort((a,b)=>a.ts-b.ts);
+
+function go(v){view=v;for(const s of['gun','hes','ayar']){$('v-'+s).hidden=s!==v;$('t-'+s).setAttribute('aria-current',s===v)}if(v==='hes')report();if(v==='ayar')fillSet();scrollTo(0,0)}
+document.querySelector('nav').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.v)};
+window.goBack=()=>{if(!$('conf').hidden){closeConf();return true}if(view!=='gun'){go('gun');return true}return false};
+
+function render(){
+  const g=glucosePts(),lg=g[g.length-1],today=dkey(Date.now());
+  const lastS=R[R.length-1];
+  $('warn').innerHTML=lastS&&Date.now()-lastS.ts>40*6e4?`<div class="warn">Sensordan ${Math.round((Date.now()-lastS.ts)/6e4)} dəqiqədir ölçü gəlmir. Ümidin telefonunda Şəkər Səsi və SiBionics işləyirmi?</div>`:'';
+  let trend='';
+  if(lg&&lg.src==='s'&&R.length>1){const p=R[R.length-2];if(lg.ts-p.ts<16*6e4){const d=(lg.m-p.mmol)/((lg.ts-p.ts)/6e4)*5;trend=d>0.3?' ↑':d<-0.3?' ↓':d>0.1?' ↗':d<-0.1?' ↘':' →'}}
+  $('last').innerHTML=lg?`<span class="${cls(lg.m)}">${esc(show(lg.m))}${trend}</span><small>${esc(unit())} · ${esc(dkey(lg.ts)===today?hm(lg.ts):dnice(dkey(lg.ts))+' '+hm(lg.ts))} · ${lg.src==='s'?'sensor':'əl ilə'}</small>`:'—<small>hələ ölçmə yoxdur</small>';
+  const te=E.filter(e=>dkey(e.ts)===today),sum=k=>r1(te.reduce((a,e)=>a+(e[k]||0),0));
+  const tg=g.filter(p=>dkey(p.ts)===today).map(p=>p.m);
+  $('tot').innerHTML=[[tg.length?show(tg.reduce((a,b)=>a+b,0)/tg.length):'—','bu gün orta'],[sum('rapid'),esc(rapN())+', vh'],[sum('long'),esc(lngN())+', vh'],[Math.round(sum('carbs')),'karbohidrat, q']].map(([v,l])=>`<div><b>${esc(v)}</b><span>${l}</span></div>`).join('');
+  $('l_glu').textContent='Şəkər ('+unit()+')';$('l_rap').textContent=rapN()+' insulin (vh)';$('l_lng').textContent=lngN()+' insulin (vh)';
+  const es=[...E].sort((a,b)=>b.ts-a.ts);let h='',last='';
+  for(const e of es.slice(0,shown)){
+    const k=dkey(e.ts);if(k!==last){h+=`<li class="day">${esc(dnice(k))}</li>`;last=k}
+    h+=`<li class="e"><span class="g ${cls(e.mmol)}">${esc(e.mmol!=null?show(e.mmol):'—')}</span><div><b>${esc(hm(e.ts))}</b>${ins(e)?' · '+esc(ins(e)):''}<div class="mut">${esc(sub(e))}</div></div><div class="b"><button data-ed="${esc(e.id)}">Düzəlt</button><button data-del="${esc(e.id)}">Sil</button></div></li>`;
+  }
+  $('log').innerHTML=h||'<li class="mut">Hələ qeyd yoxdur. Mikrofonu basıb insulini və yeməyi deyin.</li>';
+  $('more').hidden=es.length<=shown;
+  drawChart($('mini'),Date.now()-864e5,Date.now(),true);
+  if(view==='hes')report();
+}
+const ins=e=>[e.rapid!=null?e.rapid+' vh '+rapN():'',e.long!=null?e.long+' vh '+lngN():''].filter(Boolean).join(' · ');
+const sub=e=>[e.food,e.carbs!=null?'~'+Math.round(e.carbs)+' q karb.':'',e.note].filter(Boolean).join(' · ');
+
+$('more').onclick=()=>{shown+=30;render()};
+$('log').onclick=async e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.ed){const x=E.find(y=>y.id===b.dataset.ed);if(x)openConf(x,x.raw,x.id)}
+  if(b.dataset.del){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Əminsiniz?';setTimeout(()=>{b.dataset.sure='';b.textContent='Sil'},4000);return}
+    try{await fs.deleteDoc(fs.doc(db,'entries',b.dataset.del))}catch{$('st').textContent='Silmək olmadı.'}}
+};
+
+function fromAi(r,t){
+  const foods=Array.isArray(r.foods)?r.foods:[];
+  let ts=Date.now();
+  if(typeof r.time==='string'&&/^\d{1,2}:\d{2}$/.test(r.time)){const[h,m]=r.time.split(':');const d=new Date();d.setHours(+h,+m,0,0);if(d.getTime()>Date.now()+6e5)d.setDate(d.getDate()-1);ts=d.getTime()}
+  let mm=null;const gv=num(r.glucose);if(gv!=null){const mg=r.unit==='mg'||(r.unit!=='mmol'&&gv>33);mm=mg?gv/MG:gv}
+  const carbs=r.carbs!=null?num(r.carbs):foods.length?Math.round(foods.reduce((a,f)=>a+(num(f.carbs)||0),0)):null;
+  return{ts,mmol:mm,rapid:num(r.rapid),long:num(r.long),carbs,food:r.food??foods.map(f=>[f.name,f.amount].filter(Boolean).join(' ')+(num(f.carbs)!=null?` (~${Math.round(f.carbs)} q)`:'')).join(', '),note:r.note||'',raw:t};
+}
+function openConf(o,rw,id){
+  editId=id||null;raw=rw||'';
+  const ts=o.ts||Date.now();
+  $('f_time').value=dkey(ts)+'T'+hm(ts);
+  $('f_glu').value=o.mmol!=null?show(o.mmol):'';
+  $('f_rap').value=o.rapid??'';$('f_lng').value=o.long??'';$('f_carb').value=o.carbs!=null?Math.round(o.carbs):'';
+  $('f_food').value=o.food||'';$('f_note').value=o.note||'';
+  $('ct').textContent=id?'Qeydi düzəlt':'Yeni qeyd';
+  $('conf').hidden=false;$('done').hidden=true;$('conf').scrollIntoView({block:'start',behavior:'smooth'});
+}
+function closeConf(){$('conf').hidden=true;editId=null;raw=''}
+$('cancel').onclick=closeConf;
+$('man').onclick=()=>openConf(fromAi(localParse($('txt').value),$('txt').value.trim()),$('txt').value.trim());
+
+function localParse(t){
+  const r={foods:[]};if(!t)return r;const s=t.toLowerCase();
+  let m=s.match(/(ş|s)[əe]k[əe]r\D{0,4}(\d+(?:[.,]\d+)?)/);if(m)r.glucose=m[2];
+  m=s.match(/(lantus|tresiba|levemir|toujeo|basaglar|uzun)\D{0,4}(\d+(?:[.,]\d+)?)/);if(m)r.long=m[2];
+  m=s.match(/(nov\w*|humalog|apidra|fiasp|aktrapid|qısa|qisa)\D{0,4}(\d+(?:[.,]\d+)?)/);
+  if(m)r.rapid=m[2];else{m=s.match(/(\d+(?:[.,]\d+)?)\s*(vh|vahid|ed\b|ədəd|unit)/);if(m&&r.long==null)r.rapid=m[1]}
+  return r;
+}
+
+const prompt=t=>`Sən 1-ci tip diabetli 7 yaşlı uşağın ailə gündəliyi üçün qeydləri oxuyan köməkçisən. Valideynlər Azərbaycan dilində qısa, bəzən səhv yazılmış və ya səsdən mətnə çevrilmiş qeyd yazır. Qeydi oxu və YALNIZ JSON qaytar.
+Qaydalar:
+- Şəkər: "şəkər", "seker", "qlükoza", "ölçdük" yanındakı rəqəm. 30-dan böyükdürsə unit "mg", 2–33 arası onluq rəqəmdirsə unit "mmol".
+- "vh", "vahid", "ed", "ədəd", "unit" = insulin vahidi. Qısa təsirli insulin: "${S.rap||'NovoRapid'}". Uzun təsirli: "${S.lng||'Tresiba'}".
+- İnsulin adları tez-tez səhv yazılır: "novrper", "novorapid", "novrapid", "novo", "nova", "humalog", "apidra", "fiasp", "aktrapid" və bənzərləri QISA təsirlidir; "lantus", "tresiba", "levemir", "toujeo", "basaglar" və bənzərləri UZUN təsirlidir. Adın yanındakı rəqəm vahid sayıdır ("novrper 4" = 4 vahid qısa).
+- Növ deyilməyibsə və yemək və ya şəkər düzəlişi ilədirsə qısa təsirli say; "gecə", "uzun", "bazal" deyilibsə uzun təsirli.
+- "free"/"fri" = kartof fri. "kola" = şəkərli kola ("zero"/"light" deyilməyibsə).
+- Hər yeməyin karbohidratını qramla təxmin et. Miqdar yoxdursa 7 yaşlı uşaq porsiyası götür və amount-da "porsiya" yaz.
+- İndiki vaxt ${hm(Date.now())}. Qeyddə vaxt deyilibsə ("səhər 8-də", "saat 13:30") onu HH:MM yaz, yoxsa null.
+- Heç vaxt doza tövsiyəsi vermə. Bilmədiyini null qoy.
+Format: {"glucose":number|null,"unit":"mg"|"mmol"|null,"rapid":number|null,"long":number|null,"foods":[{"name":string,"amount":string,"carbs":number}],"time":string|null,"note":string}
+Qeyd: """${t}"""`;
+
+async function ai(t){
+  const body=JSON.stringify({contents:[{role:'user',parts:[{text:prompt(t)}]}],generationConfig:{responseMimeType:'application/json',temperature:0.1}});
+  let err='model tapılmadı';
+  for(const m of['gemini-flash-latest','gemini-2.5-flash','gemini-2.0-flash']){
+    const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(S.aiKey)}`,{method:'POST',headers:{'Content-Type':'application/json'},body});
+    if(r.status===404){continue}
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok){err=r.status+': '+(j.error?.message||'');break}
+    const tx=j.candidates?.[0]?.content?.parts?.[0]?.text||'{}';
+    return JSON.parse(tx.replace(/^```(json)?|```$/g,'').trim());
+  }
+  throw new Error(err);
+}
+
+async function saveEntry(o,id){
+  const e={...o,id:id||('e'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)),at:Date.now()};
+  for(const k of['mmol','rapid','long','carbs'])if(e[k]==null)e[k]=null;
+  await fs.setDoc(fs.doc(db,'entries',e.id),e);
+  return e;
+}
+
+$('go').onclick=async()=>{
+  const t=$('txt').value.trim();
+  if(!t){$('st').textContent='Əvvəlcə mikrofonu basıb danışın və ya yazın.';return}
+  if(!db){$('st').textContent='Hələ qoşulmayıb, bir az gözləyin.';return}
+  $('go').disabled=true;$('done').hidden=true;
+  let o,note='';
+  if(S.aiKey){$('st').textContent='Agent oxuyur…';try{o=fromAi(await ai(t),t)}catch(e){note=/40[03]|key/i.test(e.message)?'AI açarı yanlışdır (Ayarlar). ':/429|quota/i.test(e.message)?'AI limiti doldu. ':'AI cavab vermədi. ';o=fromAi(localParse(t),t)}}
+  else{note='AI açarı yoxdur (Ayarlar) — sadə oxudum. ';o=fromAi(localParse(t),t)}
+  $('go').disabled=false;$('st').textContent='';
+  if(o.mmol==null&&o.rapid==null&&o.long==null&&o.carbs==null&&!o.food){$('st').textContent=note+'Heç nə tapmadım — əl ilə yazın.';openConf(o,t);return}
+  if(o.mmol!=null&&(o.mmol<1||o.mmol>35)){$('st').textContent=note+'Şəkər rəqəmi qeyri-adidir — yoxlayın.';openConf(o,t);return}
+  try{const e=await saveEntry(o);$('txt').value='';
+    const parts=[e.mmol!=null?'şəkər '+show(e.mmol):'',ins(e),e.food,e.carbs!=null?'~'+Math.round(e.carbs)+' q karbohidrat':''].filter(Boolean);
+    $('done').innerHTML=`<b>✓ Yadda saxlandı</b> · ${esc(hm(e.ts))}<div>${esc(parts.join(' · '))}</div>${note?`<div class="mut">${esc(note)}</div>`:''}<div class="row" style="margin-top:8px"><button data-ed="${esc(e.id)}">Düzəlt</button></div>`;
+    $('done').hidden=false}
+  catch{$('st').textContent='Yadda saxlamaq olmadı — interneti yoxlayın.';openConf(o,t)}
+};
+$('done').onclick=e=>{const b=e.target.closest('button');if(!b)return;const x=E.find(y=>y.id===b.dataset.ed);if(x)openConf(x,x.raw,x.id)};
+
+$('conf').onsubmit=async e=>{
+  e.preventDefault();
+  const o={ts:new Date($('f_time').value).getTime()||Date.now(),mmol:toMm(num($('f_glu').value)),rapid:num($('f_rap').value),long:num($('f_lng').value),carbs:num($('f_carb').value),food:$('f_food').value.trim(),note:$('f_note').value.trim(),raw};
+  if(o.mmol==null&&o.rapid==null&&o.long==null&&o.carbs==null&&!o.food){$('st').textContent='Heç olmasa bir rəqəm və ya yemək yazın.';return}
+  if(o.mmol!=null&&(o.mmol<1||o.mmol>35)){$('st').textContent='Şəkər rəqəmi qeyri-adidir — vahidi yoxlayın ('+unit()+').';return}
+  try{await saveEntry(o,editId);closeConf();$('txt').value='';$('done').hidden=true;$('st').textContent='✓ Yadda saxlandı'}catch{$('st').textContent='Yadda saxlamaq olmadı.'}
+};
+
+// Səs: Android tətbiqində tətbiqin öz tanıması, brauzerdə SpeechRecognition
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null;
+window.onVoice=t=>{$('mic').classList.remove('on');if(!t){$('st').textContent='Səs tanınmadı, yenidən cəhd edin.';return}$('txt').value=($('txt').value.trim()+' '+t).trim();$('st').textContent='';$('go').click()};
+$('mic').onclick=()=>{
+  if(A?.voice){$('st').textContent='Danışın…';A.voice();return}
+  if(!SR){$('st').textContent='Bu brauzerdə səs yoxdur. Yazı xanasına toxunub klaviaturadakı mikrofonla danışın.';$('txt').focus();return}
+  if(rec){rec.stop();return}
+  rec=new SR();rec.lang='az-AZ';rec.interimResults=true;rec.continuous=false;let fin='';
+  rec.onresult=e=>{let t='';for(const r of e.results){if(r.isFinal)fin=r[0].transcript;else t+=r[0].transcript}$('st').textContent='… '+(fin||t)};
+  rec.onerror=e=>{$('st').textContent=e.error==='not-allowed'?'Mikrofona icazə verilmədi. Klaviaturadakı mikrofonla da danışa bilərsiniz.':'Səs tanınmadı ('+e.error+').'};
+  rec.onend=()=>{$('mic').classList.remove('on');rec=null;if(fin)onVoice(fin)};
+  try{rec.start();$('mic').classList.add('on');$('st').textContent='Dinləyirəm… danışın.'}catch{rec=null}
+};
+
+function drawChart(svg,x0,x1,mini){
+  const W=svg.clientWidth||340,H=mini?150:240,pl=34,pr=6,pt=8,pb=mini?20:34;
+  const g=glucosePts().filter(p=>p.ts>=x0&&p.ts<=x1),es=E.filter(e=>e.ts>=x0&&e.ts<=x1);
+  const ymax=Math.max(isMg()?15:13,...g.map(p=>p.m))+.5,ymin=2;
+  const X=t=>pl+(t-x0)/(x1-x0||1)*(W-pl-pr),Y=v=>pt+(1-(Math.max(ymin,v)-ymin)/(ymax-ymin))*(H-pt-pb);
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  let o=`<rect x="${pl}" y="${Y(highM())}" width="${W-pl-pr}" height="${Math.max(0,Y(lowM())-Y(highM()))}" fill="var(--ok)" opacity=".12"/>`;
+  for(const v of[lowM(),highM()])o+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${pl-5}" y="${Y(v)+4}" text-anchor="end" font-size="11" fill="var(--mut)">${esc(show(v))}</text>`;
+  const span=x1-x0,lab=span<=1.1*864e5?[[x0,hm(x0)],[x0+span/2,hm(x0+span/2)],[x1,'indi']]:[[x0,dnice(dkey(x0))],[x1,'Bu gün']];
+  lab.forEach(([t,l],i)=>o+=`<text x="${X(t)}" y="${H-(mini?5:19)}" font-size="11" fill="var(--mut)" text-anchor="${i===0?'start':i===lab.length-1?'end':'middle'}">${esc(l)}</text>`);
+  const s=g.filter(p=>p.src==='s');let seg=[];
+  const flush=()=>{if(seg.length>1)o+=`<polyline fill="none" stroke="var(--ink)" stroke-width="2" points="${seg.join(' ')}"/>`;seg=[]};
+  for(let i=0;i<s.length;i++){if(i&&s[i].ts-s[i-1].ts>20*6e4)flush();seg.push(X(s[i].ts).toFixed(1)+','+Y(s[i].m).toFixed(1))}flush();
+  o+=s.filter(p=>p.m<lowM()||p.m>highM()).map(p=>`<circle cx="${X(p.ts)}" cy="${Y(p.m)}" r="2.2" fill="var(--${cls(p.m)})"/>`).join('');
+  o+=g.filter(p=>p.src==='e').map(p=>`<circle cx="${X(p.ts)}" cy="${Y(p.m)}" r="5" fill="var(--${cls(p.m)})" stroke="var(--bg)" stroke-width="1.5"/>`).join('');
+  if(!mini){const yb=H-8;o+=es.map(e=>(e.rapid!=null||e.long!=null?`<text x="${X(e.ts)}" y="${yb}" font-size="11" text-anchor="middle" fill="var(--acc)">▲</text>`:'')+(e.carbs?`<circle cx="${X(e.ts)}" cy="${yb-14}" r="3.5" fill="var(--hi)"/>`:'')).join('')}
+  else o+=es.filter(e=>e.rapid!=null||e.long!=null).map(e=>`<text x="${X(e.ts)}" y="${pt+10}" font-size="10" text-anchor="middle" fill="var(--acc)">▼${esc(e.rapid??e.long)}</text>`).join('');
+  if(!g.length)o+=`<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="var(--mut)" font-size="13">${mini?'Son 24 saatda ölçmə yoxdur':'Ölçmə yoxdur'}</text>`;
+  svg.innerHTML=o;
+}
+
+function range(n){const s=new Date();s.setHours(0,0,0,0);s.setDate(s.getDate()-(n-1));return s.getTime()}
+function stats(n){
+  const x0=range(n),g=glucosePts().filter(p=>p.ts>=x0),es=E.filter(e=>e.ts>=x0),ms=g.map(p=>p.m);
+  const dd={};for(const p of g)(dd[dkey(p.ts)]??={g:[],e:[]}).g.push(p.m);for(const e of es)(dd[dkey(e.ts)]??={g:[],e:[]}).e.push(e);
+  const dn=Math.max(1,Object.keys(dd).length),sum=k=>es.reduce((a,e)=>a+(e[k]||0),0);
+  const lo=ms.filter(m=>m<lowM()).length,hi=ms.filter(m=>m>highM()).length,avg=ms.length?ms.reduce((a,b)=>a+b,0)/ms.length:null;
+  const sd=ms.length>1?Math.sqrt(ms.reduce((a,m)=>a+(m-avg)**2,0)/(ms.length-1)):null;
+  return{g,es,dd,ms,avg,sd,lo,hi,ok:ms.length-lo-hi,min:ms.length?Math.min(...ms):null,max:ms.length?Math.max(...ms):null,sens:g.filter(p=>p.src==='s').length,rap:r1(sum('rapid')/dn),lng:r1(sum('long')/dn),carb:Math.round(sum('carbs')/dn)};
+}
+function report(){
+  const n=+$('rp').value;if(n>days){days=n;subReadings();return}
+  const s=stats(n),c=s.ms.length,p=x=>c?Math.round(x/c*100):0;
+  const gmi=s.avg!=null&&s.sens>=200?(3.31+0.02392*s.avg*MG).toFixed(1).replace('.',',')+'%':'—';
+  const cv=s.sd!=null&&s.avg?Math.round(s.sd/s.avg*100)+'%':'—';
+  $('stats').innerHTML=[[show(s.avg),'orta şəkər, '+unit(),cls(s.avg)],[c?p(s.ok)+'%':'—','normada ('+show(lowM())+'–'+show(highM())+')','ok'],[c?p(s.lo)+'%':'—','aşağı',s.lo?'lo':''],[c?p(s.hi)+'%':'—','yüksək',s.hi?'hi':''],[s.min!=null?show(s.min)+'–'+show(s.max):'—','ən aşağı – ən yüksək',''],[cv,'dəyişkənlik (CV)',''],[gmi,'GMI (təxmini HbA1c)',''],[s.rap,'gündə '+esc(rapN())+', vh',''],[s.lng,'gündə '+esc(lngN())+', vh',''],[s.carb,'gündə karbohidrat, q','']].map(([v,l,k])=>`<div><b class="${k}">${esc(v)}</b><span>${l}</span></div>`).join('');
+  $('bar').innerHTML=c?`<i style="width:${p(s.lo)}%;background:var(--lo)"></i><i style="width:${p(s.ok)}%;background:var(--ok)"></i><i style="width:${p(s.hi)}%;background:var(--hi)"></i>`:'';
+  $('barl').textContent=c?`Aşağı ${p(s.lo)}% · Normada ${p(s.ok)}% · Yüksək ${p(s.hi)}% · ${s.sens} sensor + ${c-s.sens} əl ilə ölçmə`:'Bu dövrdə ölçmə yoxdur.';
+  $('days').innerHTML=Object.entries(s.dd).sort((a,b)=>a[0]<b[0]?1:-1).map(([k,v])=>{const g=v.g,av=g.length?g.reduce((a,b)=>a+b,0)/g.length:null,ok=g.filter(m=>m>=lowM()&&m<=highM()).length,sm=f=>r1(v.e.reduce((a,e)=>a+(e[f]||0),0));return`<tr><td>${esc(dnice(k))}</td><td class="${cls(av)}">${esc(show(av))}</td><td>${g.length?esc(show(Math.min(...g))+'–'+show(Math.max(...g))):'—'}</td><td>${g.length?Math.round(ok/g.length*100)+'%':'—'}</td><td>${sm('rapid')}</td><td>${sm('long')}</td><td>${Math.round(sm('carbs'))}</td></tr>`}).join('');
+  drawChart($('ch'),range(n),n===1?range(1)+864e5:Date.now(),false);
+}
+$('rp').onchange=report;
+async function shareText(t,title){
+  if(A?.share){A.share(t);return}
+  if(navigator.share){try{await navigator.share({title,text:t});return}catch(e){if(e.name==='AbortError')return}}
+  try{await navigator.clipboard.writeText(t);$('shst').textContent='Kopyalandı — WhatsApp-a yapışdırın.'}catch{$('shst').textContent='Göndərmək olmadı.'}
+}
+$('share').onclick=()=>{
+  const n=+$('rp').value,s=stats(n),c=s.ms.length,p=x=>c?Math.round(x/c*100):0;
+  const L=[`Ümid — şəkər hesabatı (${$('rp').selectedOptions[0].textContent.toLowerCase()})`,`Orta: ${show(s.avg)} ${unit()}; ən aşağı–ən yüksək: ${show(s.min)}–${show(s.max)}`,`Normada (${show(lowM())}–${show(highM())}): ${p(s.ok)}%; aşağı ${p(s.lo)}%; yüksək ${p(s.hi)}%`,`Gündə orta: ${rapN()} ${s.rap} vh, ${lngN()} ${s.lng} vh, karbohidrat ~${s.carb} q`,'',...Object.entries(s.dd).sort().map(([k,v])=>{const g=v.g,av=g.length?g.reduce((a,b)=>a+b,0)/g.length:null;return`${dnice(k)}: orta ${show(av)}, ${g.length?show(Math.min(...g))+'–'+show(Math.max(...g)):'—'}`}),'','Qeydlər:',...s.es.map(e=>`${dkey(e.ts).slice(5)} ${hm(e.ts)}${e.mmol!=null?' | şəkər '+show(e.mmol):''}${e.rapid!=null?' | '+rapN()+' '+e.rapid:''}${e.long!=null?' | '+lngN()+' '+e.long:''}${e.food?' | '+e.food:''}${e.carbs!=null?' (~'+Math.round(e.carbs)+' q)':''}`)];
+  shareText(L.join('\n'),'Şəkər hesabatı');
+};
+$('csv').onclick=()=>{
+  const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"',s=stats(+$('rp').value);
+  const rows=[];for(const p of s.g.filter(p=>p.src==='s'))rows.push([dkey(p.ts),hm(p.ts),'sensor',show(p.m),'','','','','']);
+  for(const e of s.es)rows.push([dkey(e.ts),hm(e.ts),'qeyd',e.mmol!=null?show(e.mmol):'',e.rapid,e.long,e.carbs,e.food,e.note]);
+  rows.sort((a,b)=>(a[0]+a[1]<b[0]+b[1]?-1:1));rows.unshift(['tarix','saat','menbe','seker_'+(isMg()?'mgdl':'mmol'),'qisa_insulin','uzun_insulin','karbohidrat_q','yemek','qeyd']);
+  shareText(rows.map(r=>r.map(q).join(',')).join('\n'),'Şəkər CSV');
+};
+
+function fillSet(){$('s_unit').value=isMg()?'mg':'mmol';$('s_lo').value=S.lo;$('s_hi').value=S.hi;$('s_rap').value=S.rap||'';$('s_lng').value=S.lng||'';$('s_key').value='';$('keyst').textContent=S.aiKey?'✓ Açar var. Dəyişmək üçün yenisini yazın.':'Açar hələ yoxdur — agent sadə rejimdə işləyir.';$('andset').hidden=!A?.openSettings}
+$('s_unit').onchange=()=>{const toMg=$('s_unit').value==='mg';for(const id of['s_lo','s_hi']){const v=num($(id).value);if(v!=null&&toMg!==(v>33))$(id).value=toMg?Math.round(v*MG):r1(v/MG)}};
+$('ssave').onclick=async()=>{
+  const lo=num($('s_lo').value),hi=num($('s_hi').value);
+  if(lo==null||hi==null||lo>=hi){$('sst').textContent='Aşağı hədd yuxarıdan kiçik olmalıdır.';return}
+  const o={unit:$('s_unit').value,lo,hi,rap:$('s_rap').value.trim(),lng:$('s_lng').value.trim()};const k=$('s_key').value.trim();if(k)o.aiKey=k;
+  try{await fs.setDoc(fs.doc(db,'settings','main'),o,{merge:true});$('sst').textContent='✓ Saxlandı'}catch{$('sst').textContent='Saxlamaq olmadı.'}
+};
+$('snd').onclick=()=>A?.openSettings?.();
+addEventListener('resize',()=>render());
+
+function subReadings(){
+  unsubR?.();
+  unsubR=fs.onSnapshot(fs.query(fs.collection(db,'readings'),fs.where('ts','>=',Date.now()-Math.max(days,2)*864e5),fs.orderBy('ts')),s=>{R=s.docs.map(d=>d.data()).filter(r=>r.mmol>0);render()},e=>{$('sync').textContent='Ölçüləri oxumaq olmadı: '+e.code});
+}
+
+go('gun');render();
+(async()=>{
+  try{
+    const cfg=await (await fetch('config.json',{cache:'no-store'})).json();
+    if(!cfg.apiKey||cfg.apiKey.startsWith('YAZ')){$('sync').textContent='Hələ qurulmayıb: config.json faylına Firebase məlumatları yazılmalıdır.';return}
+    const [{initializeApp},au,f]=await Promise.all([import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`),import(`https://www.gstatic.com/firebasejs/${V}/firebase-auth.js`),import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`)]);
+    fs=f;const app=initializeApp(cfg),auth=au.getAuth(app);
+    await au.signInAnonymously(auth);
+    db=f.getFirestore(app);
+    $('sync').textContent='Canlı · bütün ailədə eyni';
+    f.onSnapshot(f.doc(db,'settings','main'),s=>{if(s.exists())S={...S,...s.data()};render();if(view==='ayar')fillSet()},()=>{});
+    f.onSnapshot(f.query(f.collection(db,'entries'),f.orderBy('ts','desc'),f.limit(2000)),s=>{E=s.docs.map(d=>d.data());render()},e=>{$('sync').textContent='Qeydləri oxumaq olmadı: '+e.code});
+    subReadings();
+  }catch(e){$('sync').textContent='Qoşulmaq olmadı: '+(e.code||e.message||e)}
+})();
+</script>
+</body>
+</html>

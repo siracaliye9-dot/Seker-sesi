@@ -2,16 +2,16 @@
 
 SiBionics GS1 rəsmi tətbiqinin bildirişlərini oxuyub qlükoza dəyərini səsli deyən və **şəkər gündəliyi** aparan Android tətbiqi.
 
-## Gündəlik (2.0)
-- Sensordan gələn hər dəyər avtomatik yadda saxlanır (4 dəqiqədə ən çox bir dəfə).
-- Mikrofonu basıb Azərbaycanca danışın: “novorapid 4 vahid, 150 qram kartof fri, 200 kola”. AI agent (Google Gemini) insulini və yeməyi ayırır, karbohidratı təxmin edir; siz yoxlayıb saxlayırsınız.
-- Açar yoxdursa, sadə qaydalarla oxuyur (şəkər və insulin), karbohidratı əl ilə yazırsınız.
-- Hesabat: orta şəkər, normada keçən vaxt %, aşağı/yüksək %, dəyişkənlik, GMI, gündəlik insulin və karbohidrat, qrafik. “Hesabatı göndər” ilə WhatsApp-a və ya həkimə.
-- AI açarı: aistudio.google.com → Get API key → tətbiqdə *Ayarlar*-a yapışdırın. AI-yə yalnız qeydin mətni göndərilir; sensor dəyərləri telefondan çıxmır.
+## Gündəlik (2.0) — ailə üçün link
+- **Link:** https://siracaliye9-dot.github.io/Seker-sesi/ — iPhone və Android-də açılır, ekrana əlavə olunur. Kod `docs/` qovluğundadır.
+- Ümidin telefonundakı Şəkər Səsi SiBionics ölçülərini oxuyub ailənin ortaq yaddaşına (Firebase) göndərir; linkdə hamı canlı görür.
+- Agent (Google Gemini) səsli/yazılı qeydi özü başa düşür və yadda saxlayır: şəkər, insulin, yemək, karbohidrat. Açar saytın *Ayarlar* bölməsinə bir dəfə yazılır.
+- Hesabat: orta şəkər, normada %, aşağı/yüksək %, CV, GMI, gündəlik insulin və karbohidrat, qrafik; WhatsApp-a göndərmək.
+- Qurulma: Firebase layihəsi → Anonymous Authentication + Firestore (qaydalar `docs/firestore.rules`) → veb tətbiq məlumatlarını `docs/config.json`-a yazın → GitHub *Settings → Pages → main / docs*.
 
 > ⚠️ **Bu yalnız köməkçi alətdir.** Rəsmi SiBionics tətbiqinin alarmları əsas qalır — onları söndürməyin.
 > Bu tətbiq bildirişləri yalnız **oxuyur**, heç birini silmir və dəyişmir. İnternetə yalnız AI açarı yazılıbsa,
-> səsli/yazılı qeydin mətni Google Gemini-yə göndərilir.
+> səsli/yazılı qeydin mətni Google Gemini-yə, sensor ölçüləri isə ailənin Firebase yaddaşına göndərilir.
 
 ## Nə edir
 - SiBionics bildirişindən dəyəri tapır (`6.8 mmol/L`, `6,8`, `123 mg/dL` və s.); mətn boşdursa, bildirişin xüsusi görünüşünü də oxuyur.

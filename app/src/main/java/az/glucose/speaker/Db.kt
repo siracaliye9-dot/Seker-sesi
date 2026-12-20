@@ -12,10 +12,10 @@ import org.json.JSONObject
  * əl ilə / səslə yazılan qeydlər (entries: şəkər, insulin, yemək).
  * Şəkər həmişə mmol/L-də saxlanır.
  */
-class Db private constructor(ctx: Context) : SQLiteOpenHelper(ctx, "gundelik.db", null, 1) {
+class Db private constructor(ctx: Context) : SQLiteOpenHelper(ctx, "gundelik.db", null, 2) {
 
     override fun onCreate(db: SQLiteDatabase) {
-        db.execSQL("CREATE TABLE readings(ts INTEGER NOT NULL, mmol REAL NOT NULL)")
+        db.execSQL("CREATE TABLE readings(ts INTEGER NOT NULL, mmol REAL NOT NULL, synced INTEGER NOT NULL DEFAULT 0)")
         db.execSQL("CREATE INDEX readings_ts ON readings(ts)")
         db.execSQL(
             "CREATE TABLE entries(id TEXT PRIMARY KEY, ts INTEGER NOT NULL, mmol REAL, rapid REAL, " +
@@ -24,7 +24,24 @@ class Db private constructor(ctx: Context) : SQLiteOpenHelper(ctx, "gundelik.db"
         db.execSQL("CREATE INDEX entries_ts ON entries(ts)")
     }
 
-    override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {}
+    override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
+        if (oldVersion < 2) db.execSQL("ALTER TABLE readings ADD COLUMN synced INTEGER NOT NULL DEFAULT 0")
+    }
+
+    /** Hələ ortaq yaddaşa göndərilməmiş ölçülər (ən köhnədən). */
+    @Synchronized
+    fun unsynced(limit: Int): List<Pair<Long, Double>> {
+        val out = ArrayList<Pair<Long, Double>>()
+        readableDatabase.rawQuery(
+            "SELECT ts, mmol FROM readings WHERE synced=0 ORDER BY ts LIMIT $limit", null
+        ).use { c -> while (c.moveToNext()) out.add(c.getLong(0) to c.getDouble(1)) }
+        return out
+    }
+
+    @Synchronized
+    fun markSynced(ts: Long) {
+        writableDatabase.execSQL("UPDATE readings SET synced=1 WHERE ts=?", arrayOf<Any>(ts))
+    }
 
     /** Sensor ölçüsünü yazır. SiBionics bildirişi tez-tez təkrarlanır: 4 dəqiqədən tez gələni keçirik. */
     @Synchronized
