@@ -242,8 +242,11 @@ function localParse(t){
   const N='(\\d+(?:[.,]\\d+)?)';
   let m=s.match(new RegExp('(ş|s)[əe]k[əe]r\\D{0,4}'+N));if(m)r.glucose=m[2];
   m=s.match(new RegExp('(lantus|tresiba|levemir|toujeo|basaglar|uzun)\\D{0,4}'+N));if(m)r.long=m[2];
-  m=s.match(new RegExp('(nov\\w*|humalog|apidra|fiasp|aktrapid|qısa|qisa)\\D{0,4}'+N));
-  if(m)r.rapid=m[2];else{m=s.match(new RegExp(N+'\\s*(vh|vahid|ed\\b|ədəd|unit)'));if(m&&r.long==null)r.rapid=m[1]}
+  const RAP='(nov\\w*|humalog|apidra|fiasp|aktrapid|qısa|qisa)';
+  m=s.match(new RegExp(RAP+'\\D{0,4}'+N));                                  // "novo 3"
+  if(m)r.rapid=m[2];
+  else if(m=s.match(new RegExp(N+'\\s*(vh|vahid|ed\\b|ədəd|unit)?\\s*'+RAP)))r.rapid=m[1]; // "3 novo", "3 vahid novo"
+  else{m=s.match(new RegExp(N+'\\s*(vh|vahid|ed\\b|ədəd|unit)'));if(m&&r.long==null)r.rapid=m[1]}
   return fixMerged(r);
 }
 // Səs tanıma "230, 5 vahid"-i "235 vahid" kimi yaza bilir: eyni rəqəm həm şəkər, həm insulin çıxırsa ayırırıq
@@ -338,7 +341,7 @@ $('go').onclick=async()=>{
     if(!has(o)&&!o.food){if(!saved){$('done').hidden=true;$('st').textContent='Agent heç nə tapmadı — əl ilə yazın.';openConf(quick,t)}return}
     const e=await saveEntry(o,saved?.id);showDone(e,'')
   }catch(err){
-    const m=err.message||'',why=m==='timeout'?'Agent gec cavab verdi':m==='internet'?'İnternet yoxdur':/400|403|key/i.test(m)?'AI açarı yanlışdır (Ayarlar)':/429|quota/i.test(m)?'AI limiti doldu':'Agent cavab vermədi';
+    const m=err.message||'',why=(m==='timeout'?'Agent gec cavab verdi':m==='internet'?'İnternet yoxdur':/API key|API_KEY|key not valid|PERMISSION|403/i.test(m)?'AI açarı qəbul olunmadı (Ayarlar)':/429|quota|RESOURCE_EXHAUSTED/i.test(m)?'AI limiti doldu':'Agent cavab vermədi')+(m&&m!=='timeout'&&m!=='internet'?' ['+m.slice(0,90)+']':'')+(aiKey()?'':' [açar yoxdur]');
     if(saved){await saveEntry({...saved,food:saved.food||t},saved.id).catch(()=>{});showDone({...saved,food:saved.food||t},why+' — rəqəmlər saxlandı, karbohidratı “Düzəlt” ilə yazın.')}
     else{$('done').hidden=true;$('st').textContent=why+' — əl ilə yazın.';openConf(quick,t)}
   }
