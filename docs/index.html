@@ -71,6 +71,39 @@ th,td{text-align:left;padding:7px 5px;border-bottom:1px solid var(--line)}
 th{font-size:12px;color:var(--mut)}
 .scroll{overflow-x:auto}
 .set{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:10px}
+
+#printv{position:fixed;inset:0;z-index:20;background:#e9ecef;overflow:auto;padding:0 0 40px}
+.pbar{position:sticky;top:0;display:flex;flex-wrap:wrap;gap:6px;padding:10px;background:var(--bg);box-shadow:0 1px 4px rgba(0,0,0,.2)}
+#pages{display:grid;gap:16px;justify-items:center;padding:16px 8px}
+.pg{width:100%;max-width:640px;background:#fff;color:#111;padding:22px 22px 18px;font:14px/1.35 -apple-system,system-ui,Roboto,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.pg .ph{display:flex;justify-content:space-between;align-items:baseline;border-bottom:3px solid #2f6fb5;padding-bottom:6px;color:#1c3f6e}
+.pg .ph b{font-size:15px;letter-spacing:.3px}
+.pg .tarix{font-size:18px;font-weight:800;margin:14px 0 10px}
+.pg .tarix u{text-decoration:none;border-bottom:1.5px solid #111;padding:0 18px 1px 6px;font-weight:700}
+.pg table.dt{width:100%;border-collapse:collapse;table-layout:fixed;font-size:13px;margin:0}
+.pg .dt th,.pg .dt td{border:1.5px solid #2f6fb5;padding:6px 6px;vertical-align:top;text-align:left;color:#111}
+.pg .dt th{font-weight:700;font-size:12.5px;background:#fff}
+.pg .dt th,.pg .dt td{overflow-wrap:anywhere;hyphens:auto}
+@media(max-width:520px){.pg{padding:14px 10px}.pg .dt{font-size:12px}.pg .dt th{font-size:11px;padding:5px 3px}.pg .dt td{padding:5px 3px}}
+.pg .dt td.lab{font-weight:600;background:#f4f8fc}
+.pg .dt td.lab .t{font-weight:800;font-size:14px;margin-top:3px}
+.pg .dt td.g{font-weight:800;font-size:16px}
+.pg .dt td.g.lo{color:#1d4ed8}.pg .dt td.g.hi{color:#b45309}
+.pg .dt td small,.pg .dt th small{font-weight:400;color:#555;font-size:11px}
+.pg .dt tr{height:58px}
+.pg .sum{margin-top:10px;font-size:12px;color:#333;display:flex;flex-wrap:wrap;gap:4px 14px}
+.pg .foot{margin-top:8px;font-size:10.5px;color:#777}
+@media print{
+  @page{size:A4 portrait;margin:12mm}
+  body{background:#fff!important;padding:0!important}
+  main,#wa,nav,.noprint{display:none!important}
+  #printv{position:static;overflow:visible;background:#fff;padding:0}
+  #pages{display:block;padding:0}
+  .pg{max-width:none;box-shadow:none;padding:0;page-break-after:always;break-after:page}
+  .pg:last-child{page-break-after:auto;break-after:auto}
+  .pg .dt tr{height:21mm}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
 </style>
 </head>
 <body>
@@ -121,6 +154,7 @@ th{font-size:12px;color:var(--mut)}
 <select id="rp" style="width:auto"><option value="1">Bu gün</option><option value="7" selected>Son 7 gün</option><option value="14">Son 14 gün</option><option value="30">Son 30 gün</option><option value="90">Son 90 gün</option></select>
 <button id="share" class="pri">Hesabatı göndər</button><button id="csv">CSV</button>
 </div>
+<button id="prt" style="width:100%;margin-top:8px">Həkim cədvəli — çap et, PDF və ya PNG</button>
 <p class="mut" id="shst"></p>
 <div class="stats" id="stats"></div>
 <div class="bar" id="bar"></div>
@@ -151,6 +185,14 @@ th{font-size:12px;color:var(--mut)}
 <p class="mut" style="margin-top:32px">Bu proqram insulin dozası hesablamır və tövsiyə vermir — yalnız qeyd aparır. Karbohidrat AI təxminidir. Rəsmi SiBionics alarmlarını söndürməyin.</p>
 </main>
 
+<div id="printv" hidden>
+<div class="pbar noprint">
+<button id="p-print" class="pri">Çap et / PDF</button><button id="p-png">PNG saxla</button><button id="p-close">Bağla</button>
+<div class="mut" id="p-st" style="width:100%"></div>
+</div>
+<div id="pages"></div>
+</div>
+
 <script type="module">
 const V='10.12.2';
 const $=i=>document.getElementById(i);
@@ -180,7 +222,7 @@ const glucosePts=()=>[...R.map(r=>({ts:r.ts,m:r.mmol,src:'s'})),...E.filter(e=>e
 
 function go(v){view=v;for(const s of['gun','hes','ayar']){$('v-'+s).hidden=s!==v;$('t-'+s).setAttribute('aria-current',s===v)}$('wa').hidden=v!=='gun';if(v==='hes')report();if(v==='ayar')fillSet();scrollTo(0,0)}
 document.querySelector('nav').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.v)};
-window.goBack=()=>{if(!$('conf').hidden){closeConf();return true}if(view!=='gun'){go('gun');return true}return false};
+window.goBack=()=>{if(!$('printv').hidden){$('p-close').click();return true}if(!$('conf').hidden){closeConf();return true}if(view!=='gun'){go('gun');return true}return false};
 
 function render(){
   const g=glucosePts(),lg=g[g.length-1],today=dkey(Date.now());
@@ -202,6 +244,7 @@ function render(){
   $('more').hidden=es.length<=shown;
   drawChart($('mini'),Date.now()-864e5,Date.now(),true);
   if(view==='hes')report();
+  if(!$('printv').hidden)refreshPages();
 }
 const ins=e=>[e.rapid!=null?e.rapid+' vh '+rapN():'',e.long!=null?e.long+' vh '+lngN():''].filter(Boolean).join(' · ');
 const sub=e=>[e.food,e.carbs!=null?'~'+Math.round(e.carbs)+' q karb.':'',e.note].filter(Boolean).join(' · ');
@@ -417,6 +460,89 @@ function report(){
   drawChart($('ch'),range(n),n===1?range(1)+864e5:Date.now(),false);
 }
 $('rp').onchange=report;
+// ---- Həkim cədvəli (kağız gündəliyin formatı) ----
+const H=36e5,MIN=6e4;
+const dfmt=t=>{const d=new Date(t);return pad(d.getDate())+'.'+pad(d.getMonth()+1)+'.'+d.getFullYear()};
+const insTxt=es=>es.flatMap(e=>[e.rapid!=null?`${rapN()} ${e.rapid}`:'',e.long!=null?`${lngN()} ${e.long}`:''].filter(Boolean).map(x=>es.length>1?x+` <small>(${esc(hm(e.ts))})</small>`:x)).join('<br>');
+function glucAt(t,before,after){ // əl ilə ölçmə üstündür, yoxdursa sensorun ən yaxını
+  const man=E.filter(e=>e.mmol!=null&&e.ts>=t-before&&e.ts<=t+after).sort((a,b)=>Math.abs(a.ts-t)-Math.abs(b.ts-t))[0];
+  if(man)return{ts:man.ts,m:man.mmol};
+  const s=R.filter(r=>r.ts>=t-before&&r.ts<=t+after).sort((a,b)=>Math.abs(a.ts-t)-Math.abs(b.ts-t))[0];
+  return s?{ts:s.ts,m:s.mmol}:null;
+}
+function dayRows(d0){
+  const inWin=(a,b)=>E.filter(e=>e.ts>=d0+a*H&&e.ts<d0+b*H).sort((x,y)=>x.ts-y.ts);
+  const rows=[];
+  const meal=(label,a,b)=>{
+    const es=inWin(a,b),meals=es.filter(e=>e.food||e.carbs!=null),main=meals[0]||es.find(e=>e.mmol!=null||e.rapid!=null);
+    const insE=es.filter(e=>e.rapid!=null||e.long!=null);
+    const carbs=meals.reduce((x,e)=>x+(e.carbs||0),0);
+    const foods=meals.map(e=>(meals.length>1?`<small>${esc(hm(e.ts))}</small> `:'')+esc(e.food||'')+(e.carbs!=null&&meals.length>1?` <small>(~${Math.round(e.carbs)} q)</small>`:'')).join('<br>');
+    const g=main?(main.mmol!=null?{ts:main.ts,m:main.mmol}:glucAt(main.ts,30*MIN,5*MIN)):null;
+    rows.push({label,t:main?hm(main.ts):'',g,ins:insTxt(insE),carbs:meals.some(e=>e.carbs!=null)?Math.round(carbs)+' q':'',foods});
+    const a2=main?glucAt(main.ts+2*H,25*MIN,25*MIN):null;
+    rows.push({label:'2 saat sonra',t:a2?hm(a2.ts):'',g:a2,ins:'',carbs:'',foods:''});
+  };
+  meal('Səhər, yeməkdən əvvəl',4,11);
+  meal('Günorta, yeməkdən əvvəl',11,16);
+  meal('Axşam, yeməkdən əvvəl',16,21);
+  const other=(label,a,b,target)=>{
+    const es=inWin(a,b),man=es.filter(e=>e.mmol!=null).pop();
+    const g=man?{ts:man.ts,m:man.mmol}:glucAt(d0+target*H,40*MIN,40*MIN);
+    const sn=es.filter(e=>e.food||e.carbs!=null);
+    rows.push({label,t:g?hm(g.ts):'',g,ins:insTxt(es.filter(e=>e.rapid!=null||e.long!=null)),carbs:sn.some(e=>e.carbs!=null)?Math.round(sn.reduce((x,e)=>x+(e.carbs||0),0))+' q':'',foods:sn.map(e=>esc(e.food||'')).join('<br>')});
+  };
+  other('Yatmazdan əvvəl',21,24,22);
+  other('Gecə',24,28,27); // növbəti günün 00:00–04:00, təxminən 03:00
+  return rows;
+}
+function pageHtml(d0){
+  const rows=dayRows(d0),day=glucosePts().filter(p=>p.ts>=d0&&p.ts<d0+24*H).map(p=>p.m),de=E.filter(e=>e.ts>=d0&&e.ts<d0+24*H);
+  const avg=day.length?day.reduce((a,b)=>a+b,0)/day.length:null,ok=day.filter(m=>m>=lowM()&&m<=highM()).length;
+  const sm=k=>r1(de.reduce((a,e)=>a+(e[k]||0),0));
+  return`<div class="pg"><div class="ph"><b>DİABET GÜNDƏLİYİ</b><span>Ümid · Şəkər Səsi</span></div>
+<div class="tarix">Tarix: <u>${esc(dfmt(d0))}</u></div>
+<table class="dt"><colgroup><col style="width:22%"><col style="width:14%"><col style="width:18%"><col style="width:15%"><col></colgroup>
+<thead><tr><th>Qida qəbulu saatı</th><th>Qanda şəkər <small>${esc(unit())}</small></th><th>İnsulin dozası</th><th>Karbohidrat miqdarı</th><th>Qidalar</th></tr></thead>
+<tbody>${rows.map(r=>`<tr><td class="lab">${esc(r.label)}${r.t?`<div class="t">${esc(r.t)}</div>`:''}</td><td class="g ${r.g?cls(r.g.m):''}">${r.g?esc(show(r.g.m)):''}</td><td>${r.ins}</td><td>${esc(r.carbs)}</td><td>${r.foods}</td></tr>`).join('')}</tbody></table>
+<div class="sum">${avg!=null?`<span>Günün orta şəkəri: <b>${esc(show(avg))}</b></span><span>Normada (${esc(show(lowM()))}–${esc(show(highM()))}): <b>${Math.round(ok/day.length*100)}%</b></span><span>Min–maks: <b>${esc(show(Math.min(...day)))}–${esc(show(Math.max(...day)))}</b></span>`:''}<span>${esc(rapN())}: <b>${sm('rapid')} vh</b></span><span>${esc(lngN())}: <b>${sm('long')} vh</b></span><span>Karbohidrat: <b>${Math.round(sm('carbs'))} q</b></span></div>
+<div class="foot">Şəkər dəyərləri: əl ilə ölçmə, yoxdursa SiBionics sensoru (ən yaxın ölçü). Karbohidrat təxminidir.</div></div>`;
+}
+let pStarts=[];
+function refreshPages(){$('pages').innerHTML=pStarts.map(pageHtml).join('')}
+function openPrint(){
+  const n=Math.min(+$('rp').value,31);
+  if(n>days){days=n;subReadings()}
+  const pages=[];for(let i=n-1;i>=0;i--)pages.push(range(1)-i*24*H);
+  // DST-dən asılı olmayaraq günün başlanğıcı
+  const starts=pages.map(t=>{const d=new Date(t);d.setHours(0,0,0,0);return d.getTime()});
+  pStarts=starts;refreshPages();
+  $('p-st').textContent=`${starts.length} gün · hər gün ayrı səhifə`+(A?.print?'':' · telefonda “Çap et” → printer yerinə “PDF kimi saxla” seçin');
+  $('printv').hidden=false;$('wa').hidden=true;
+}
+$('prt').onclick=openPrint;
+$('p-close').onclick=()=>{$('printv').hidden=true;$('wa').hidden=view!=='gun'};
+$('p-print').onclick=()=>{if(A?.print)A.print('Diabet gündəliyi');else window.print()};
+let h2c=null;
+$('p-png').onclick=async()=>{
+  $('p-st').textContent='Şəkil hazırlanır…';
+  try{
+    if(!h2c){await new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)});h2c=window.html2canvas}
+    const files=[];
+    for(const pg of document.querySelectorAll('#pages .pg')){
+      const c=await h2c(pg,{scale:2,backgroundColor:'#ffffff'});
+      const b=await new Promise(r=>c.toBlob(r,'image/png'));
+      const name='diabet-gundeliyi-'+pg.querySelector('.tarix u').textContent.replace(/\./g,'-')+'.png';
+      if(A?.saveImage){A.saveImage(c.toDataURL('image/png').split(',')[1],name);continue}
+      files.push(new File([b],name,{type:'image/png'}));
+    }
+    if(A?.saveImage){$('p-st').textContent='✓ Şəkil(lər) telefonun Qalereyasına (Pictures/Şəkər Səsi) saxlandı';return}
+    if(navigator.canShare?.({files})){await navigator.share({files,title:'Diabet gündəliyi'});$('p-st').textContent='✓ Hazırdır';return}
+    for(const f of files){const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();a.remove()}
+    $('p-st').textContent='✓ Yükləndi';
+  }catch(e){$('p-st').textContent=e?.name==='AbortError'?'':'Şəkil hazırlamaq olmadı — “Çap et / PDF” istifadə edin.'}
+};
+
 async function shareText(t,title){
   if(A?.share){A.share(t);return}
   if(navigator.share){try{await navigator.share({title,text:t});return}catch(e){if(e.name==='AbortError')return}}

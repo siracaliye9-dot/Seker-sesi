@@ -2,7 +2,15 @@ package az.glucose.speaker
 
 import android.annotation.SuppressLint
 import android.content.ActivityNotFoundException
+import android.content.ContentValues
+import android.content.Context
 import android.content.Intent
+import android.os.Build
+import android.os.Environment
+import android.print.PrintAttributes
+import android.print.PrintManager
+import android.provider.MediaStore
+import android.util.Base64
 import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
@@ -113,6 +121,36 @@ class MainActivity : AppCompatActivity() {
         fun share(text: String) = main.post {
             val i = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
             startActivity(Intent.createChooser(i, "Göndər"))
+        }
+
+        /** Həkim cədvəlini Android çap pəncərəsi ilə çap et və ya PDF kimi saxla. */
+        @JavascriptInterface
+        fun print(title: String) = main.post {
+            val pm = getSystemService(Context.PRINT_SERVICE) as PrintManager
+            pm.print(title, web.createPrintDocumentAdapter(title),
+                PrintAttributes.Builder().setMediaSize(PrintAttributes.MediaSize.ISO_A4).build())
+        }
+
+        /** PNG şəkli Qalereyaya (Pictures/Şəkər Səsi) yazır. */
+        @JavascriptInterface
+        fun saveImage(base64: String, name: String) {
+            try {
+                val bytes = Base64.decode(base64, Base64.DEFAULT)
+                if (Build.VERSION.SDK_INT >= 29) {
+                    val v = ContentValues().apply {
+                        put(MediaStore.Images.Media.DISPLAY_NAME, name)
+                        put(MediaStore.Images.Media.MIME_TYPE, "image/png")
+                        put(MediaStore.Images.Media.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/Şəkər Səsi")
+                    }
+                    val uri = contentResolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, v) ?: return
+                    contentResolver.openOutputStream(uri)?.use { it.write(bytes) }
+                } else {
+                    val dir = getExternalFilesDir(Environment.DIRECTORY_PICTURES) ?: return
+                    java.io.File(dir, name).writeBytes(bytes)
+                }
+            } catch (e: Exception) {
+                main.post { Toast.makeText(this@MainActivity, "Şəkli saxlamaq olmadı", Toast.LENGTH_LONG).show() }
+            }
         }
 
         @JavascriptInterface
