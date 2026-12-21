@@ -234,12 +234,24 @@ function closeConf(){$('conf').hidden=true;editId=null;raw=''}
 $('cancel').onclick=closeConf;
 $('man').onclick=()=>openConf(fromAi(localParse($('txt').value),$('txt').value.trim()),$('txt').value.trim());
 
+const MERGE_NOTE='⚠ Səs rəqəmləri birləşdirmiş ola bilər — şəkəri və insulini yoxlayın.';
 function localParse(t){
   const r={foods:[]};if(!t)return r;const s=t.toLowerCase();
-  let m=s.match(/(ş|s)[əe]k[əe]r\D{0,4}(\d+(?:[.,]\d+)?)/);if(m)r.glucose=m[2];
-  m=s.match(/(lantus|tresiba|levemir|toujeo|basaglar|uzun)\D{0,4}(\d+(?:[.,]\d+)?)/);if(m)r.long=m[2];
-  m=s.match(/(nov\w*|humalog|apidra|fiasp|aktrapid|qısa|qisa)\D{0,4}(\d+(?:[.,]\d+)?)/);
-  if(m)r.rapid=m[2];else{m=s.match(/(\d+(?:[.,]\d+)?)\s*(vh|vahid|ed\b|ədəd|unit)/);if(m&&r.long==null)r.rapid=m[1]}
+  const N='(\\d+(?:[.,]\\d+)?)';
+  let m=s.match(new RegExp('(ş|s)[əe]k[əe]r\\D{0,4}'+N));if(m)r.glucose=m[2];
+  m=s.match(new RegExp('(lantus|tresiba|levemir|toujeo|basaglar|uzun)\\D{0,4}'+N));if(m)r.long=m[2];
+  m=s.match(new RegExp('(nov\\w*|humalog|apidra|fiasp|aktrapid|qısa|qisa)\\D{0,4}'+N));
+  if(m)r.rapid=m[2];else{m=s.match(new RegExp(N+'\\s*(vh|vahid|ed\\b|ədəd|unit)'));if(m&&r.long==null)r.rapid=m[1]}
+  return fixMerged(r);
+}
+// Səs tanıma "230, 5 vahid"-i "235 vahid" kimi yaza bilir: eyni rəqəm həm şəkər, həm insulin çıxırsa ayırırıq
+function fixMerged(r){
+  const g=num(r.glucose);
+  for(const k of['rapid','long']){
+    const u=num(r[k]);if(u==null)continue;
+    if(g!=null&&u===g&&g>=40){const d=g%10;r.glucose=g-d;r[k]=d||null;r.note=((r.note||'')+' '+MERGE_NOTE).trim()}
+    else if(u>40){r[k]=null;r.note=((r.note||'')+' ⚠ İnsulin '+u+' vahid ola bilməz — yazılmadı, yoxlayın.').trim()}
+  }
   return r;
 }
 
@@ -253,7 +265,10 @@ Qaydalar:
 - Hər yeməyin karbohidratını qramla təxmin et. Miqdar yoxdursa 7 yaşlı uşaq porsiyası götür və amount-da "porsiya" yaz.
 - İndiki vaxt ${hm(Date.now())}. Qeyddə vaxt deyilibsə ("səhər 8-də", "saat 13:30") onu HH:MM yaz, yoxsa null.
 - Heç vaxt doza tövsiyəsi vermə. Bilmədiyini null qoy.
+- Səs tanıma rəqəmləri birləşdirə bilər: "şəkər 230, 5 vahid" deyiləndə "şəkər 235 vahid" yazılır. Eyni 3 rəqəmli ədəd həm şəkər, həm də "vahid"in qarşısındadırsa, son rəqəm insulindir (235 → şəkər 230, insulin 5) və note-a "⚠ Səs rəqəmləri birləşdirmiş ola bilər — yoxlayın" yaz. Uşağa bir dəfədə 40 vahiddən çox insulin vurulmur.
 Nümunələr:
+"şəkər 235 vahid novo" → {"glucose":230,"unit":"mg","rapid":5,"long":null,"foods":[],"time":null,"note":"⚠ Səs rəqəmləri birləşdirmiş ola bilər — yoxlayın"}
+"seker 230 5 vahid novo" → {"glucose":230,"unit":"mg","rapid":5,"long":null,"foods":[],"time":null,"note":""}
 "seker 140 novrper 4" → {"glucose":140,"unit":"mg","rapid":4,"long":null,"foods":[],"time":null,"note":""}
 "Şəkər 85, 4 vh, 150 kartof free, 200 kola" → {"glucose":85,"unit":"mg","rapid":4,"long":null,"foods":[{"name":"kartof fri","amount":"150 q","carbs":50},{"name":"kola","amount":"200 ml","carbs":21}],"time":null,"note":""}
 "gecə tresiba 8 vurduq" → {"glucose":null,"unit":null,"rapid":null,"long":8,"foods":[],"time":null,"note":""}
@@ -297,7 +312,7 @@ async function saveEntry(o,id){
 
 function showDone(e,note,busy){
   const parts=[e.mmol!=null?'şəkər '+show(e.mmol):'',ins(e),e.food,e.carbs!=null?'~'+Math.round(e.carbs)+' q karbohidrat':''].filter(Boolean);
-  $('done').innerHTML=`<b>✓ Yadda saxlandı</b> · ${esc(hm(e.ts))}<div>${esc(parts.join(' · ')||e.raw)}</div>${busy?'<div class="mut">Agent yeməyi və karbohidratı dəqiqləşdirir…</div>':''}${note?`<div class="mut">${esc(note)}</div>`:''}<div class="row" style="margin-top:8px"><button data-ed="${esc(e.id)}">Düzəlt</button></div>`;
+  $('done').innerHTML=`<b>✓ Yadda saxlandı</b> · ${esc(hm(e.ts))}<div>${esc(parts.join(' · ')||e.raw)}</div>${busy?'<div class="mut">Agent yeməyi və karbohidratı dəqiqləşdirir…</div>':''}${note?`<div class="mut">${esc(note)}</div>`:''}${/⚠/.test(e.note||'')?`<div style="color:var(--hi);font-weight:700">${esc(e.note)}</div>`:''}<div class="row" style="margin-top:8px"><button data-ed="${esc(e.id)}">Düzəlt</button></div>`;
   $('done').hidden=false;
 }
 const has=o=>o.mmol!=null||o.rapid!=null||o.long!=null||o.carbs!=null;
@@ -315,7 +330,7 @@ $('go').onclick=async()=>{
   if(!S.aiKey){if(!saved){$('st').textContent='AI açarı yoxdur — rəqəm tapmadım, əl ilə yazın.';openConf(quick,t)}else showDone(saved,'AI açarı yoxdur (Ayarlar) — yalnız rəqəmləri götürdüm.');return}
   // 2) Arxada: agent tam başa düşüb eyni qeydi yeniləyir
   try{
-    const o=fromAi(await ai(t),t);
+    const o=fromAi(fixMerged(await ai(t)),t);
     if(o.mmol!=null&&(o.mmol<1||o.mmol>35))o.mmol=null;
     if(saved){o.ts=o.ts!==Date.now()&&o.ts<saved.ts-6e5?o.ts:saved.ts;for(const k of['mmol','rapid','long'])if(o[k]==null)o[k]=saved[k]}
     if(!has(o)&&!o.food){if(!saved){$('done').hidden=true;$('st').textContent='Agent heç nə tapmadı — əl ilə yazın.';openConf(quick,t)}return}
