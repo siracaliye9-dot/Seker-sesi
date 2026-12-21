@@ -140,7 +140,7 @@ th{font-size:12px;color:var(--mut)}
 <div><label for="s_hi">Yuxarı hədd</label><input id="s_hi" inputmode="decimal"></div>
 <div><label for="s_rap">Qısa təsirli insulin</label><input id="s_rap" placeholder="NovoRapid"></div>
 <div><label for="s_lng">Uzun təsirli insulin</label><input id="s_lng" placeholder="Tresiba"></div>
-<div class="w"><label for="s_key">AI açarı (Google Gemini)</label><input id="s_key" type="password" autocomplete="off" placeholder="AIza…"><div class="mut" id="keyst"></div></div>
+<div class="w"><label for="s_key">AI açarı (Google Gemini)</label><input id="s_key" type="text" name="gemini-key-x" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore placeholder="AIza…"><div class="mut" id="keyst"></div></div>
 <div class="w mut">Açarı almaq: <b>aistudio.google.com</b> → Google hesabı ilə daxil olun → <b>Get API key</b> → <b>Create API key</b> → kopyalayıb bura yapışdırın. Bir dəfə yazmaq kifayətdir — bütün telefonlarda işləyəcək.</div>
 <div class="w row"><button class="pri" id="ssave">Saxla</button><span class="mut" id="sst"></span></div>
 <div class="w" id="andset" hidden><button id="snd" style="width:100%">Səs və sensor ayarları (bu telefon)</button></div>
@@ -167,6 +167,8 @@ const A=window.App; // Android tətbiqinin körpüsü (varsa)
 let R=[],E=[],S={unit:'mg',lo:70,hi:180,rap:'',lng:'',aiKey:''};
 let days=7,shown=30,editId=null,raw='',view='gun',fs=null,db=null,unsubR=null;
 
+const lsGet=k=>{try{return localStorage.getItem(k)||''}catch{return''}},lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
+const aiKey=()=>(S.aiKey&&/^AIza/.test(S.aiKey)?S.aiKey:'')||lsGet('aiKey');
 const isMg=()=>S.unit!=='mmol';
 const toMm=v=>v==null?null:(isMg()?v/MG:v);
 const show=m=>m==null||!isFinite(m)?'—':isMg()?String(Math.round(m*MG)):r1(m).toFixed(1).replace('.',',');
@@ -288,7 +290,7 @@ async function ai(t){
       const body=structuredClone(base);if(think)body.generationConfig.thinkingConfig={thinkingBudget:0};
       const ac=new AbortController(),to=setTimeout(()=>ac.abort(),20000);
       let r;
-      try{r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(S.aiKey)}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:ac.signal})}
+      try{r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(aiKey())}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:ac.signal})}
       catch(e){clearTimeout(to);throw new Error(e.name==='AbortError'?'timeout':'internet')}
       clearTimeout(to);
       if(r.status===404)break;                       // bu model yoxdur → növbəti
@@ -325,9 +327,9 @@ $('go').onclick=async()=>{
   const quick=fromAi(localParse(t),t);
   if(quick.mmol!=null&&(quick.mmol<1||quick.mmol>35))quick.mmol=null;
   let saved=null;
-  if(has(quick)){quick.food=S.aiKey?'':t;try{saved=await saveEntry(quick);showDone(saved,'',!!S.aiKey)}catch{}}
-  else if(S.aiKey){$('done').hidden=false;$('done').innerHTML='<b>Agent oxuyur…</b><div class="mut">'+esc(t)+'</div>'}
-  if(!S.aiKey){if(!saved){$('st').textContent='AI açarı yoxdur — rəqəm tapmadım, əl ilə yazın.';openConf(quick,t)}else showDone(saved,'AI açarı yoxdur (Ayarlar) — yalnız rəqəmləri götürdüm.');return}
+  if(has(quick)){quick.food=aiKey()?'':t;try{saved=await saveEntry(quick);showDone(saved,'',!!aiKey())}catch{}}
+  else if(aiKey()){$('done').hidden=false;$('done').innerHTML='<b>Agent oxuyur…</b><div class="mut">'+esc(t)+'</div>'}
+  if(!aiKey()){if(!saved){$('st').textContent='AI açarı yoxdur — rəqəm tapmadım, əl ilə yazın.';openConf(quick,t)}else showDone(saved,'AI açarı yoxdur (Ayarlar) — yalnız rəqəmləri götürdüm.');return}
   // 2) Arxada: agent tam başa düşüb eyni qeydi yeniləyir
   try{
     const o=fromAi(fixMerged(await ai(t)),t);
@@ -428,13 +430,13 @@ $('csv').onclick=()=>{
   shareText(rows.map(r=>r.map(q).join(',')).join('\n'),'Şəkər CSV');
 };
 
-function fillSet(){$('s_unit').value=isMg()?'mg':'mmol';$('s_lo').value=S.lo;$('s_hi').value=S.hi;$('s_rap').value=S.rap||'';$('s_lng').value=S.lng||'';$('s_key').value='';$('keyst').textContent=S.aiKey?'✓ Açar var. Dəyişmək üçün yenisini yazın.':'Açar hələ yoxdur — agent sadə rejimdə işləyir.';$('andset').hidden=!A?.openSettings}
+function fillSet(){$('s_unit').value=isMg()?'mg':'mmol';$('s_lo').value=S.lo;$('s_hi').value=S.hi;$('s_rap').value=S.rap||'';$('s_lng').value=S.lng||'';$('s_key').value='';const k=aiKey();$('s_key').placeholder=k?'••••••••'+k.slice(-4)+' (saxlanıb)':'AIza…';$('keyst').textContent=k?'✓ Açar saxlanıb (sonu …'+k.slice(-4)+'). Dəyişmək lazım deyilsə, xananı boş saxlayın.':'Açar hələ yoxdur — agent sadə rejimdə işləyir.';$('andset').hidden=!A?.openSettings}
 $('s_unit').onchange=()=>{const toMg=$('s_unit').value==='mg';for(const id of['s_lo','s_hi']){const v=num($(id).value);if(v!=null&&toMg!==(v>33))$(id).value=toMg?Math.round(v*MG):r1(v/MG)}};
 $('ssave').onclick=async()=>{
   const lo=num($('s_lo').value),hi=num($('s_hi').value);
   if(lo==null||hi==null||lo>=hi){$('sst').textContent='Aşağı hədd yuxarıdan kiçik olmalıdır.';return}
-  const o={unit:$('s_unit').value,lo,hi,rap:$('s_rap').value.trim(),lng:$('s_lng').value.trim()};const k=$('s_key').value.trim();if(k)o.aiKey=k;
-  try{await fs.setDoc(fs.doc(db,'settings','main'),o,{merge:true});$('sst').textContent='✓ Saxlandı'}catch{$('sst').textContent='Saxlamaq olmadı.'}
+  const o={unit:$('s_unit').value,lo,hi,rap:$('s_rap').value.trim(),lng:$('s_lng').value.trim()};const k=$('s_key').value.trim().replace(/\s+/g,'');if(k){if(!/^AIza[\w-]{30,}$/.test(k)){$('sst').textContent='Bu, Gemini açarına oxşamır (AIza… ilə başlamalıdır). Açar dəyişmədi.';return}o.aiKey=k;lsSet('aiKey',k)}
+  try{await fs.setDoc(fs.doc(db,'settings','main'),o,{merge:true});$('s_key').value='';$('sst').textContent='✓ Saxlandı — bütün telefonlarda'}catch{$('sst').textContent='Saxlamaq olmadı.'}
 };
 $('snd').onclick=()=>A?.openSettings?.();
 addEventListener('resize',()=>render());
@@ -454,7 +456,7 @@ go('gun');render();
     await au.signInAnonymously(auth);
     db=f.getFirestore(app);
     $('sync').textContent='Canlı · bütün ailədə eyni';
-    f.onSnapshot(f.doc(db,'settings','main'),s=>{if(s.exists())S={...S,...s.data()};render();if(view==='ayar')fillSet()},()=>{});
+    f.onSnapshot(f.doc(db,'settings','main'),s=>{if(s.exists())S={...S,...s.data()};if(S.aiKey&&/^AIza/.test(S.aiKey))lsSet('aiKey',S.aiKey);render();if(view==='ayar')fillSet()},e=>{$('sync').textContent='Ayarları oxumaq olmadı: '+e.code});
     f.onSnapshot(f.query(f.collection(db,'entries'),f.orderBy('ts','desc'),f.limit(2000)),s=>{E=s.docs.map(d=>d.data());render()},e=>{$('sync').textContent='Qeydləri oxumaq olmadı: '+e.code});
     subReadings();
   }catch(e){$('sync').textContent='Qoşulmaq olmadı: '+(e.code||e.message||e)}
